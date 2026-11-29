@@ -256,6 +256,25 @@ const minPriceInput = document.getElementById("min-price");
 const maxPriceInput = document.getElementById("max-price");
 // Customer rating filter
 const ratingFilter = document.getElementById("rating-filter");
+// SMARTMOB - LOAD ALL BRANDS AUTOMATICALLY
+if (brandFilter) {
+    const brands = [
+        ...new Set(
+            mobiles
+                .map(mobile => (mobile.brand || "").trim())
+                .filter(brand => brand !== "")
+        )
+    ].sort((a, b) => a.localeCompare(b));
+
+    brandFilter.innerHTML = '<option value="all">All Brands</option>';
+
+    brands.forEach(brand => {
+        const option = document.createElement("option");
+        option.value = brand;
+        option.textContent = brand;
+        brandFilter.appendChild(option);
+    });
+}
 
 // ==========================================
 // STEP 5: DISPLAY PRODUCTS
