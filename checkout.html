@@ -233,9 +233,42 @@
 
                 <div id="checkout-items"></div>
 
-                <hr>
+<hr>
 
-                <h3>
+<!-- SMARTMOB COUPON SECTION -->
+<div class="coupon-section">
+    <h3>Have a Coupon Code?</h3>
+
+    <div class="coupon-input-group">
+        <input
+            type="text"
+            id="coupon-code"
+            placeholder="Enter coupon code">
+
+        <button type="button" id="apply-coupon-btn">
+            Apply
+        </button>
+    </div>
+
+    <p id="coupon-message"></p>
+
+<button
+    type="button"
+    id="remove-coupon-btn"
+    style="display: none;">
+    Remove Coupon
+</button>
+</div>
+
+<hr>
+
+<p>Subtotal: ₹<span id="checkout-subtotal">0</span></p>
+
+<p>Discount: -₹<span id="checkout-discount">0</span></p>
+
+<h3>
+    Total: ₹<span id="checkout-total">0</span>
+</h3>
                     Total: ₹<span id="checkout-total">0</span>
                 </h3>
 
@@ -254,6 +287,7 @@
 
     <!-- EXISTING CHECKOUT JAVASCRIPT -->
      <script src="js/cart-storage.js"></script>
+     <script src="js/coupon-storage.js"></script>
     <script src="js/checkout.js"></script>
 
 

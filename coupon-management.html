@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coupon Management - SmartMob</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+        <header>
+
+        <h2>SMARTMOB ADMIN</h2>
+
+        <nav>
+
+            <!-- Admin Profile Dropdown -->
+            <div class="profile-dropdown">
+
+    <button
+        type="button"
+        id="profile-menu-btn"
+        class="profile-menu-btn"
+        aria-label="Open admin menu"
+        aria-expanded="false">
+
+        <img
+            id="header-profile-picture"
+            src="https://i.pravatar.cc/100?img=12"
+            alt="Admin Profile">
+
+    </button>
+
+    <div
+        class="profile-dropdown-menu"
+        id="profile-dropdown-menu">
+
+        <a href="admin.html">Dashboard</a>
+
+        <a href="admin-orders.html">Manage Orders</a>
+        <a href="coupon-management.html">Coupon Management</a>
+
+        <a href="index.html">View Website</a>
+
+        <a href="admin-profile-picture.html">Edit Profile Picture</a>
+
+        <a href="#" id="dropdown-logout">Logout</a>
+
+    </div>
+
+</div>
+
+        </nav>
+
+    </header>
+
+    <section class="admin-section">
+        <h1>Coupon Management</h1>
+        <p>Create, edit, enable or disable discount coupons.</p>
+
+        <div class="admin-form">
+            <h2 id="coupon-form-heading">Add New Coupon</h2>
+
+            <form id="coupon-form">
+                <label for="admin-coupon-code">Coupon Code</label>
+                <input type="text" id="admin-coupon-code"
+                    placeholder="Example: SAVE15" required>
+
+                <label for="admin-coupon-type">Discount Type</label>
+                <select id="admin-coupon-type" required>
+                    <option value="percentage">Percentage (%)</option>
+                    <option value="flat">Flat Amount (₹)</option>
+                </select>
+
+                <label for="admin-coupon-discount">Discount Value</label>
+                <input type="number" id="admin-coupon-discount"
+                    min="1" placeholder="Example: 15" required>
+
+                <label for="admin-coupon-minimum">Minimum Purchase (₹)</label>
+                <input type="number" id="admin-coupon-minimum"
+                    min="0" value="0" required>
+
+                <label for="admin-coupon-maximum">Maximum Discount (₹)</label>
+                <input type="number" id="admin-coupon-maximum"
+                    min="0" placeholder="Example: 500">
+
+                <label for="admin-coupon-expiry">Expiry Date</label>
+                <input type="date" id="admin-coupon-expiry">
+
+                <button type="submit" id="save-coupon-btn">
+                    Add Coupon
+                </button>
+
+                <button type="button" id="cancel-coupon-edit"
+                    style="display:none;">
+                    Cancel Edit
+                </button>
+            </form>
+        </div>
+
+        <div class="admin-products">
+            <h2>Available Coupons</h2>
+            <div id="admin-coupon-list"></div>
+        </div>
+    </section>
+
+    <script>
+        if (localStorage.getItem("adminLoggedIn") !== "true") {
+            window.location.replace("admin-login.html");
+        }
+    </script>
+    <script src="js/coupon-storage.js"></script>
+    <script src="js/coupon-management.js"></script>
+    <script src="js/admin-profile-picture.js"></script>
+<script src="js/theme.js"></script>
+
+<script>
+(function () {
+    const profileMenuBtn =
+        document.getElementById("profile-menu-btn");
+
+    const profileDropdownMenu =
+        document.getElementById("profile-dropdown-menu");
+
+    if (profileMenuBtn && profileDropdownMenu) {
+        profileMenuBtn.addEventListener("click", function (event) {
+            event.stopPropagation();
+
+            const isOpen =
+                profileDropdownMenu.classList.toggle("show");
+
+            profileMenuBtn.setAttribute(
+                "aria-expanded",
+                String(isOpen)
+            );
+        });
+
+        document.addEventListener("click", function (event) {
+            if (!event.target.closest(".profile-dropdown")) {
+                profileDropdownMenu.classList.remove("show");
+                profileMenuBtn.setAttribute("aria-expanded", "false");
+            }
+        });
+    }
+
+    const dropdownLogout =
+        document.getElementById("dropdown-logout");
+
+    if (dropdownLogout) {
+        dropdownLogout.addEventListener("click", function (event) {
+            event.preventDefault();
+
+            localStorage.removeItem("adminLoggedIn");
+            window.location.href = "admin-login.html";
+        });
+    }
+})();
+</script>
+
+</body>
+</html>
