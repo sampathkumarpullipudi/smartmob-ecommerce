@@ -88,7 +88,7 @@
     </style>
 </head>
 
-<body>
+<body class="sm-checkout-page">
 
     <!-- HEADER WITH PROFILE DROPDOWN -->
     <header>
@@ -133,150 +133,300 @@
 
 
     <!-- CHECKOUT -->
-    <section class="checkout-section">
+<section class="checkout-section">
 
-        <h1>Checkout</h1>
+    <a href="cart.html" class="sm-checkout-back">
+        ← Back to Cart
+    </a>
 
-        <div class="checkout-container">
+    <h1>Checkout</h1>
 
-            <!-- CUSTOMER DETAILS -->
-            <div class="checkout-form">
+    <div class="checkout-container">
 
-                <h2>Delivery Information</h2>
+        <!-- DELIVERY INFORMATION -->
 
-                <!-- SAVED ADDRESS SELECTION -->
-                <div class="saved-checkout-address">
+        <div class="checkout-form">
 
-                    <label for="saved-address-select">
-                        Choose a Saved Delivery Address
-                    </label>
+            <h2>Delivery Information</h2>
 
-                    <select id="saved-address-select">
-                        <option value="">Enter a new address</option>
-                    </select>
+            <!-- Saved Address -->
+
+            <div class="saved-checkout-address">
+
+                <label for="saved-address-select">
+                    Saved delivery address
+                </label>
+
+                <select id="saved-address-select">
+
+                    <option value="">
+                        Enter a new address
+                    </option>
+
+                </select>
+
+            </div>
+
+            <form id="checkout-form">
+
+                <div class="sm-checkout-fields">
+
+                    <!-- Full Name -->
+
+                    <div class="sm-checkout-field">
+
+                        <label for="customer-name">
+                            Full Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="customer-name"
+                            placeholder="Enter full name"
+                            autocomplete="name"
+                            required>
+
+                    </div>
+
+                    <!-- Email -->
+
+                    <div class="sm-checkout-field">
+
+                        <label for="customer-email">
+                            Email Address
+                        </label>
+
+                        <input
+                            type="email"
+                            id="customer-email"
+                            placeholder="Enter email address"
+                            autocomplete="email"
+                            required>
+
+                    </div>
+
+                    <!-- Phone -->
+
+                    <div class="sm-checkout-field">
+
+                        <label for="customer-phone">
+                            Mobile Number
+                        </label>
+
+                        <input
+                            type="tel"
+                            id="customer-phone"
+                            placeholder="10-digit mobile number"
+                            pattern="[0-9]{10}"
+                            maxlength="10"
+                            autocomplete="tel"
+                            required>
+
+                    </div>
+
+                    <!-- Address -->
+
+                    <div class="sm-checkout-field sm-field-full">
+
+                        <label for="customer-address">
+                            Delivery Address
+                        </label>
+
+                        <textarea
+                            id="customer-address"
+                            placeholder="House number, street, area and state"
+                            autocomplete="street-address"
+                            required></textarea>
+
+                    </div>
+
+                    <!-- City -->
+
+                    <div class="sm-checkout-field">
+
+                        <label for="customer-city">
+                            City
+                        </label>
+
+                        <input
+                            type="text"
+                            id="customer-city"
+                            placeholder="Enter city"
+                            autocomplete="address-level2"
+                            required>
+
+                    </div>
+
+                    <!-- PIN Code -->
+
+                    <div class="sm-checkout-field">
+
+                        <label for="customer-pincode">
+                            PIN Code
+                        </label>
+
+                        <input
+                            type="text"
+                            id="customer-pincode"
+                            placeholder="6-digit PIN code"
+                            pattern="[0-9]{6}"
+                            maxlength="6"
+                            inputmode="numeric"
+                            autocomplete="postal-code"
+                            required>
+
+                    </div>
 
                 </div>
 
-                <form id="checkout-form">
+                <!-- PAYMENT METHOD -->
 
-                    <input
-                        type="text"
-                        id="customer-name"
-                        placeholder="Full Name"
-                        required>
+                <fieldset class="sm-payment-section">
 
-                    <input
-                        type="email"
-                        id="customer-email"
-                        placeholder="Email Address"
-                        required>
+                    <legend>Payment Method</legend>
 
-                    <input
-                        type="tel"
-                        id="customer-phone"
-                        placeholder="Mobile Number"
-                        pattern="[0-9]{10}"
-                        maxlength="10"
-                        required>
+                    <label class="sm-payment-option">
 
-                    <textarea
-                        id="customer-address"
-                        placeholder="Full Delivery Address"
-                        required></textarea>
-
-                    <input
-                        type="text"
-                        id="customer-city"
-                        placeholder="City"
-                        required>
-
-                    <input
-                        type="text"
-                        id="customer-pincode"
-                        placeholder="PIN Code"
-                        pattern="[0-9]{6}"
-                        maxlength="6"
-                        required>
-
-                    <h2>Payment Method</h2>
-
-                    <label>
                         <input
                             type="radio"
                             name="payment"
                             value="Cash on Delivery"
                             checked>
-                        Cash on Delivery
+
+                        <div>
+
+                            <strong>Cash on Delivery</strong>
+
+                            <span>
+                                Pay when your order arrives
+                            </span>
+
+                        </div>
+
                     </label>
 
-                    <label>
+                    <label class="sm-payment-option">
+
                         <input
                             type="radio"
                             name="payment"
                             value="UPI">
-                        UPI Payment (Google Pay / PhonePe / Paytm)
+
+                        <div>
+
+                            <strong>UPI Payment (Demo)</strong>
+
+                            <span>
+                                No actual online payment is processed
+                            </span>
+
+                        </div>
+
                     </label>
 
-                    <button type="submit" class="place-order-btn">
-                        Place Order
-                    </button>
+                </fieldset>
 
-                </form>
-
-            </div>
-
-
-            <!-- ORDER SUMMARY -->
-            <div class="checkout-summary">
-
-                <h2>Order Summary</h2>
-
-                <div id="checkout-items"></div>
-
-<hr>
-
-<!-- SMARTMOB COUPON SECTION -->
-<div class="coupon-section">
-    <h3>Have a Coupon Code?</h3>
-
-    <div class="coupon-input-group">
-        <input
-            type="text"
-            id="coupon-code"
-            placeholder="Enter coupon code">
-
-        <button type="button" id="apply-coupon-btn">
-            Apply
-        </button>
-    </div>
-
-    <p id="coupon-message"></p>
-
-<button
-    type="button"
-    id="remove-coupon-btn"
-    style="display: none;">
-    Remove Coupon
-</button>
-</div>
-
-<hr>
-
-<p>Subtotal: ₹<span id="checkout-subtotal">0</span></p>
-
-<p>Discount: -₹<span id="checkout-discount">0</span></p>
-
-<h3>
-    Total: ₹<span id="checkout-total">0</span>
-</h3>
-                    Total: ₹<span id="checkout-total">0</span>
-                </h3>
-
-            </div>
+            </form>
 
         </div>
 
-    </section>
+        <!-- ORDER SUMMARY -->
+
+        <div class="checkout-summary">
+
+            <h2>Order Summary</h2>
+
+            <div id="checkout-items"></div>
+
+            <!-- Coupon Section -->
+
+            <div class="coupon-section">
+
+                <label for="coupon-code">
+                    Have a coupon code?
+                </label>
+
+                <div class="coupon-input-group">
+
+                    <input
+                        type="text"
+                        id="coupon-code"
+                        placeholder="Enter coupon code">
+
+                    <button
+                        type="button"
+                        id="apply-coupon-btn">
+
+                        Apply
+
+                    </button>
+
+                </div>
+
+                <p id="coupon-message"
+                   aria-live="polite"></p>
+
+                <button
+                    type="button"
+                    id="remove-coupon-btn"
+                    style="display: none;">
+
+                    Remove Coupon
+
+                </button>
+
+            </div>
+
+            <!-- Price Breakdown -->
+
+            <div class="sm-checkout-totals">
+
+                <div class="sm-checkout-price-row">
+
+                    <span>Subtotal</span>
+
+                    <span>
+                        ₹<span id="checkout-subtotal">0</span>
+                    </span>
+
+                </div>
+
+                <div class="sm-checkout-price-row">
+
+                    <span>Discount</span>
+
+                    <span class="sm-checkout-discount">
+                        −₹<span id="checkout-discount">0</span>
+                    </span>
+
+                </div>
+
+                <div class="sm-checkout-total">
+
+                    <span>Total Amount</span>
+
+                    <span class="sm-checkout-amount">
+                        ₹<span id="checkout-total">0</span>
+                    </span>
+
+                </div>
+
+            </div>
+
+            <button
+                type="submit"
+                form="checkout-form"
+                class="place-order-btn">
+
+                Place Order →
+
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
 
 
     <!-- FOOTER -->

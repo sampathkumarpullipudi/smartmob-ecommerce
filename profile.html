@@ -76,7 +76,7 @@
 
 </head>
 
-<body>
+<body class="sm-profile-page">
 
     <!-- NAVIGATION BAR -->
 
@@ -129,164 +129,259 @@
 
     <!-- PROFILE SECTION -->
 
-    <section class="auth-section">
+<section class="sm-profile-section">
 
-        <div class="auth-box">
+    <h1>My Profile</h1>
 
-            <h1>My Profile</h1>
+    <div class="sm-profile-layout">
 
-            <div class="profile-details">
+        <!-- LEFT SIDE: PERSONAL INFORMATION -->
 
-                <p>
-                    <strong>Name:</strong>
-                    <span id="profile-name"></span>
-                </p>
+        <div class="sm-profile-card">
 
-                <p>
-                    <strong>Email:</strong>
-                    <span id="profile-email"></span>
-                </p>
+            <div class="sm-profile-identity">
 
-            </div>
+                <img
+                    id="picture-preview"
+                    class="sm-profile-avatar"
+                    alt="Profile Picture">
 
-
-            <!-- EDIT PROFILE PICTURE BUTTON -->
-
-            <div style="text-align: center; margin: 15px 0 20px;">
+                <h2 id="profile-name"></h2>
 
                 <a href="profile-picture.html"
-                   style="
-                       display: inline-block !important;
-                       background-color: #2563eb !important;
-                       color: #ffffff !important;
-                       padding: 12px 20px !important;
-                       border-radius: 7px !important;
-                       text-decoration: none !important;
-                       font-size: 14px !important;
-                       font-weight: 600 !important;
-                       line-height: 20px !important;
-                       visibility: visible !important;
-                       opacity: 1 !important;
-                   ">
+                   class="sm-change-picture">
 
-                    <span style="color: white !important; font-size: 14px !important;">
-                        Edit Profile Picture
-                    </span>
+                    Change Profile Picture
 
                 </a>
 
             </div>
 
+            <!-- Personal Information -->
 
-            <!-- EDIT PROFILE BUTTON -->
+            <div class="sm-personal-information">
 
-            <button type="button" id="edit-profile-btn">
+                <span>Email Address</span>
+
+                <p id="profile-email"></p>
+
+            </div>
+
+            <button
+                type="button"
+                id="edit-profile-btn">
+
                 Edit Profile
+
             </button>
 
+            <!-- Edit Profile Form -->
 
-            <!-- EDIT PROFILE FORM -->
+            <form id="edit-profile-form"
+                  style="display: none;">
 
-            <form id="edit-profile-form" style="display:none;">
-
-                <label for="edit-name">Full Name</label>
+                <label for="edit-name">
+                    Full Name
+                </label>
 
                 <input
                     type="text"
                     id="edit-name"
+                    autocomplete="name"
                     required>
 
-                <label for="edit-email">Email Address</label>
+                <label for="edit-email">
+                    Email Address
+                </label>
 
                 <input
                     type="email"
                     id="edit-email"
+                    autocomplete="email"
                     required>
 
-                <button type="submit">
+                <button type="submit"
+                        class="sm-profile-primary">
+
                     Save Changes
+
                 </button>
 
-                <button type="button" id="cancel-edit-btn">
+                <button
+                    type="button"
+                    id="cancel-edit-btn">
+
                     Cancel
+
                 </button>
 
             </form>
 
-            <p id="profile-message"></p>
+            <p id="profile-message"
+               aria-live="polite"></p>
 
+            <!-- Account Navigation -->
 
-            <!-- SAVED DELIVERY ADDRESSES -->
+            <div class="sm-account-links">
 
-            <div class="saved-address-section">
+                <a href="my-orders.html">
 
-                <h2>My Delivery Addresses</h2>
+                    My Orders <span>→</span>
 
-                <div id="saved-address-list"></div>
+                </a>
+
+                <a href="wishlist.html">
+
+                    My Wishlist <span>→</span>
+
+                </a>
+
+                <a href="cart.html">
+
+                    Shopping Cart <span>→</span>
+
+                </a>
+
+                <a href="help.html">
+
+                    Help & Support <span>→</span>
+
+                </a>
+
+            </div>
+
+            <!-- Logout -->
+
+            <button id="logout-btn" type="button">
+
+                Logout
+
+            </button>
+
+        </div>
+
+        <!-- RIGHT SIDE: DELIVERY ADDRESSES -->
+
+        <div class="sm-address-panel">
+
+            <h2>My Delivery Addresses</h2>
+
+            <div id="saved-address-list"></div>
+
+            <div class="sm-add-address">
 
                 <h3>Add New Address</h3>
 
                 <form id="address-form">
 
-                    <input
-                        type="text"
-                        id="address-name"
-                        placeholder="Full Name"
-                        required>
+                    <div class="sm-address-field">
 
-                    <input
-                        type="tel"
-                        id="address-phone"
-                        placeholder="10-digit Mobile Number"
-                        pattern="[0-9]{10}"
-                        maxlength="10"
-                        required>
+                        <label for="address-name">
+                            Full Name
+                        </label>
 
-                    <textarea
-                        id="address-line"
-                        placeholder="House Number and Street"
-                        required></textarea>
+                        <input
+                            type="text"
+                            id="address-name"
+                            placeholder="Enter full name"
+                            required>
 
-                    <input
-                        type="text"
-                        id="address-city"
-                        placeholder="City"
-                        required>
+                    </div>
 
-                    <input
-                        type="text"
-                        id="address-state"
-                        placeholder="State"
-                        required>
+                    <div class="sm-address-field">
 
-                    <input
-                        type="text"
-                        id="address-pincode"
-                        placeholder="6-digit PIN Code"
-                        pattern="[0-9]{6}"
-                        maxlength="6"
-                        required>
+                        <label for="address-phone">
+                            Mobile Number
+                        </label>
 
-                    <button type="submit">
+                        <input
+                            type="tel"
+                            id="address-phone"
+                            placeholder="10-digit mobile number"
+                            pattern="[0-9]{10}"
+                            maxlength="10"
+                            required>
+
+                    </div>
+
+                    <div class="sm-address-field sm-address-full">
+
+                        <label for="address-line">
+                            Street Address
+                        </label>
+
+                        <textarea
+                            id="address-line"
+                            placeholder="House number, street and area"
+                            required></textarea>
+
+                    </div>
+
+                    <div class="sm-address-field">
+
+                        <label for="address-city">
+                            City
+                        </label>
+
+                        <input
+                            type="text"
+                            id="address-city"
+                            placeholder="Enter city"
+                            required>
+
+                    </div>
+
+                    <div class="sm-address-field">
+
+                        <label for="address-state">
+                            State
+                        </label>
+
+                        <input
+                            type="text"
+                            id="address-state"
+                            placeholder="Enter state"
+                            required>
+
+                    </div>
+
+                    <div class="sm-address-field">
+
+                        <label for="address-pincode">
+                            PIN Code
+                        </label>
+
+                        <input
+                            type="text"
+                            id="address-pincode"
+                            placeholder="6-digit PIN code"
+                            pattern="[0-9]{6}"
+                            maxlength="6"
+                            inputmode="numeric"
+                            required>
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="sm-profile-primary sm-address-full">
+
                         Save Address
+
                     </button>
 
                 </form>
 
-                <p id="address-message"></p>
+                <p id="address-message"
+                   aria-live="polite"></p>
 
             </div>
 
-
-            <!-- LOGOUT -->
-
-            <button id="logout-btn" type="button">
-                Logout
-            </button>
-
         </div>
 
-    </section>
+    </div>
+
+</section>
 
 
     <!-- FOOTER -->
@@ -304,7 +399,6 @@
 
     <!-- PROFILE PICTURE JAVASCRIPT -->
 
-    <script src="js/profile-picture.js"></script>
 
 
     <!-- PROFILE DROPDOWN JAVASCRIPT -->

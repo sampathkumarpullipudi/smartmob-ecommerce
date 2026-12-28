@@ -1,71 +1,205 @@
+// SMARTMOB ADMIN ORDER MANAGEMENT
 
-// ======================================
-// STEP 11: ADMIN ORDER MANAGEMENT
-// ======================================
+const ordersContainer =
+    document.getElementById("admin-orders-list");
+
+const orderSearch =
+    document.getElementById("admin-order-search");
+
+const statusFilter =
+    document.getElementById("admin-status-filter");
+
+const orderCount =
+    document.getElementById("admin-order-count");
+
+const orderMessage =
+    document.getElementById("admin-order-message");
+
+const orderStatuses = [
+    "Pending",
+    "Order Placed",
+    "Shipped",
+    "Delivered",
+    "Cancelled"
+];
 
 
-// DISPLAY CUSTOMER ORDERS
+// Safely display stored information
 
-function displayAdminOrders() {
+function escapeHTML(value) {
 
-    const ordersContainer =
-        document.getElementById("admin-orders-list");
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
 
-    if (!ordersContainer) return;
+}
 
-    const orders = JSON.parse(
+
+// Format Indian currency
+
+function formatPrice(value) {
+
+    return "₹" + (Number(value) || 0).toLocaleString("en-IN");
+
+}
+
+
+// Get saved orders
+
+function getOrders() {
+
+    return JSON.parse(
         localStorage.getItem("orders")
     ) || [];
 
-    if (orders.length === 0) {
+}
 
-        ordersContainer.innerHTML =
-            "<h3>No customer orders available!</h3>";
+
+// Display customer orders
+
+function displayAdminOrders() {
+
+    const orders = getOrders();
+
+    const search = orderSearch.value.trim().toLowerCase();
+    const status = statusFilter.value;
+
+    const filteredOrders = orders.filter(order => {
+
+        const customer = order.customer || {};
+
+        const searchableText = [
+            order.orderId,
+            customer.name,
+            customer.email,
+            customer.phone
+        ].join(" ").toLowerCase();
+
+        const matchesSearch =
+            searchableText.includes(search);
+
+        const matchesStatus =
+            status === "all" || order.status === status;
+
+        return matchesSearch && matchesStatus;
+
+    });
+
+    orderCount.textContent =
+        `${filteredOrders.length} of ${orders.length} orders`;
+
+
+    // Empty state
+
+    if (filteredOrders.length === 0) {
+
+        ordersContainer.innerHTML = `
+            <div class="sm-admin-orders-empty">
+
+                <h2>No orders found</h2>
+
+                <p>
+                    ${orders.length === 0
+                        ? "Customer orders will appear here."
+                        : "Try changing your search or filters."}
+                </p>
+
+            </div>
+        `;
 
         return;
-
     }
 
-    ordersContainer.innerHTML = [...orders].reverse().map(order => {
 
-        // Get products from the order
-        const products = order.items || order.products || [];
+    ordersContainer.innerHTML =
+        [...filteredOrders].reverse().map(order => {
 
-        return `
+            const customer = order.customer || {};
 
-        <div class="admin-order-card">
+            const products =
+                order.items || order.products || [];
 
-            <h2>Order ID: ${order.orderId}</h2>
+            const statusClass = orderStatuses.includes(order.status)
+                ? order.status.toLowerCase().replaceAll(" ", "-")
+                : "unknown";
 
-            <p><strong>Customer:</strong>
-                ${order.customer.name}
-            </p>
+            return `
 
-            <p><strong>Email:</strong>
-                ${order.customer.email}
-            </p>
+            <article class="admin-order-card">
 
-            <p><strong>Phone:</strong>
-                ${order.customer.phone}
-            </p>
+                <!-- Order Header -->
 
-            <p><strong>Address:</strong>
-                ${order.customer.address},
-                ${order.customer.city} -
-                ${order.customer.pincode}
-            </p>
+                <div class="sm-admin-order-top">
+
+                    <div>
+
+                        <h2>
+                            #${escapeHTML(order.orderId)}
+                        </h2>
+
+                        <p>
+                            ${escapeHTML(order.orderDate || "Date unavailable")}
+                        </p>
+
+                    </div>
+
+                    <div class="sm-admin-status ${statusClass}">
+                        ${escapeHTML(order.status || "Unknown")}
+                    </div>
+
+                </div>
 
 
-            <!-- PRODUCTS ORDERED -->
+                <!-- Customer Information -->
 
-            <div class="admin-ordered-products">
+                <div class="sm-admin-customer-grid">
 
-                <h3>Products Ordered</h3>
+                    <div class="sm-admin-customer-info">
 
-                ${
-                    products.length > 0
-                    ?
-                    products.map(product => {
+                        <h3>Customer Details</h3>
+
+                        <strong>
+                            ${escapeHTML(customer.name)}
+                        </strong>
+
+                        <p>${escapeHTML(customer.email)}</p>
+
+                        <p>${escapeHTML(customer.phone)}</p>
+
+                    </div>
+
+                    <div class="sm-admin-customer-info">
+
+                        <h3>Delivery Address</h3>
+
+                        <p>${escapeHTML(customer.address)}</p>
+
+                        <p>
+                            ${escapeHTML(customer.city)}
+                            - ${escapeHTML(customer.pincode)}
+                        </p>
+
+                        <p>
+                            <strong>Payment:</strong>
+                            ${escapeHTML(order.paymentMethod || "Not specified")}
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Ordered Products -->
+
+                <div class="admin-ordered-products">
+
+                    <h3>Ordered Products (${products.length})</h3>
+
+                    ${products.length ? products.map(product => {
 
                         const quantity =
                             Number(product.quantity) || 1;
@@ -73,151 +207,388 @@ function displayAdminOrders() {
                         const price =
                             Number(product.price) || 0;
 
-                        const subtotal =
-                            price * quantity;
-
                         return `
 
-                        <div class="admin-ordered-product">
+                            <div class="admin-ordered-product">
 
-                            <img
-                                src="${product.image || ''}"
-                                alt="${product.name || 'Product'}"
-                                class="admin-order-product-image">
+                                <img
+                                    src="${escapeHTML(product.image || "")}"
+                                    alt="${escapeHTML(product.name || "Product")}"
+                                    class="admin-order-product-image">
 
-                            <div class="admin-order-product-details">
+                                <div class="admin-order-product-details">
 
-                                <h4>
-                                    ${product.name || 'Product name unavailable'}
-                                </h4>
+                                    <h4>${escapeHTML(product.name)}</h4>
 
-                                <p>
-                                    Quantity: ${quantity}
-                                </p>
+                                    <p>Quantity: ${quantity}</p>
 
-                                <p>
-                                    Price: ₹${price.toLocaleString("en-IN")}
-                                </p>
+                                    <p>Unit Price: ${formatPrice(price)}</p>
 
-                                <p>
-                                    Subtotal:
-                                    ₹${subtotal.toLocaleString("en-IN")}
-                                </p>
+                                    <div class="sm-admin-item-price">
+                                        ${formatPrice(price * quantity)}
+                                    </div>
+
+                                </div>
 
                             </div>
 
-                        </div>
-
                         `;
 
-                    }).join("")
-                    :
-                    "<p>Product details are not available for this order.</p>"
-                }
+                    }).join("") : "<p>No product details available.</p>"}
 
-            </div>
+                </div>
 
 
-            <p><strong>Total:</strong>
-                ₹${Number(order.total || 0).toLocaleString("en-IN")}
-            </p>
+                <!-- Order Footer -->
 
-            <p><strong>Current Status:</strong>
-                ${order.status}
-            </p>
+                <div class="sm-admin-order-bottom">
 
+                    <div>
 
-            <!-- UPDATE ORDER STATUS -->
+                        <p>Total Amount</p>
 
-            <label>Update Order Status:</label>
+                        <div class="sm-admin-order-total">
+                            ${formatPrice(order.total)}
+                        </div>
 
-            <select class="order-status-select"
-                    data-id="${order.orderId}">
+                        ${Number(order.discount) > 0
+                            ? `<p>Discount: ${formatPrice(order.discount)}</p>`
+                            : ""}
 
-                <option value="Pending"
-                    ${order.status === "Pending" ? "selected" : ""}>
-                    Pending
-                </option>
+                    </div>
 
-                <option value="Order Placed"
-                    ${order.status === "Order Placed" ? "selected" : ""}>
-                    Order Placed
-                </option>
+                    <div class="sm-admin-status-control">
 
-                <option value="Shipped"
-                    ${order.status === "Shipped" ? "selected" : ""}>
-                    Shipped
-                </option>
+                        <label>
 
-                <option value="Delivered"
-                    ${order.status === "Delivered" ? "selected" : ""}>
-                    Delivered
-                </option>
+                            Update Order Status
 
-                <option value="Cancelled"
-                    ${order.status === "Cancelled" ? "selected" : ""}>
-                    Cancelled
-                </option>
+                            <select class="order-status-select"
+                                    data-id="${escapeHTML(order.orderId)}">
 
-            </select>
+                                ${!orderStatuses.includes(order.status)
+                                    ? '<option value="" selected disabled>Select Status</option>'
+                                    : ""}
 
-        </div>
+                                ${orderStatuses.map(status => `
 
-        `;
+                                    <option value="${status}"
+                                        ${order.status === status ? "selected" : ""}>
 
-    }).join("");
+                                        ${status}
+
+                                    </option>
+
+                                `).join("")}
+
+                            </select>
+
+                        </label>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+            `;
+
+        }).join("");
 
 }
 
 
-// ======================================
-// UPDATE ORDER STATUS
-// ======================================
+// Search and filter
 
-document.getElementById("admin-orders-list")
-.addEventListener("change", function(event) {
+orderSearch.addEventListener("input", displayAdminOrders);
 
-    if (event.target.classList.contains("order-status-select")) {
+statusFilter.addEventListener("change", displayAdminOrders);
 
-        const orderId = event.target.dataset.id;
 
-        const newStatus = event.target.value;
+document.getElementById("admin-clear-filters")
+    .addEventListener("click", function() {
 
-        let orders = JSON.parse(
-            localStorage.getItem("orders")
-        ) || [];
-
-        orders = orders.map(order => {
-
-            if (String(order.orderId) === String(orderId)) {
-
-                return {
-                    ...order,
-                    status: newStatus
-                };
-
-            }
-
-            return order;
-
-        });
-
-        localStorage.setItem(
-            "orders",
-            JSON.stringify(orders)
-        );
-
-        alert("Order status updated successfully!");
+        orderSearch.value = "";
+        statusFilter.value = "all";
 
         displayAdminOrders();
 
+    });
+
+
+// Update order status
+
+let messageTimer;
+
+ordersContainer.addEventListener("change", function(event) {
+
+    if (!event.target.classList.contains("order-status-select")) {
+        return;
     }
+
+    const orderId = event.target.dataset.id;
+    const newStatus = event.target.value;
+
+    if (!orderStatuses.includes(newStatus)) return;
+
+    const orders = getOrders().map(order => {
+
+        if (String(order.orderId) === String(orderId)) {
+
+            return {
+    ...order,
+
+    status: newStatus,
+
+    deliveredAt: newStatus === "Delivered"
+
+        ? (
+            order.status === "Delivered"
+                ? order.deliveredAt || null
+                : new Date().toISOString()
+        )
+
+        : null
+};
+
+        }
+
+        return order;
+
+    });
+
+    localStorage.setItem("orders", JSON.stringify(orders));
+
+    displayAdminOrders();
+
+    orderMessage.textContent =
+        `Order #${orderId} updated to ${newStatus}.`;
+
+    orderMessage.classList.add("show");
+
+    clearTimeout(messageTimer);
+
+    messageTimer = setTimeout(() => {
+
+        orderMessage.classList.remove("show");
+        orderMessage.textContent = "";
+
+    }, 3500);
 
 });
 
 
-// ======================================
-// INITIAL DISPLAY
-// ======================================
-
 displayAdminOrders();
+
+/* CUSTOM ADMIN ORDER DROPDOWNS */
+
+(function () {
+
+    function createDropdown(select) {
+
+        if (select.dataset.customDropdown) return;
+
+        select.dataset.customDropdown = "true";
+
+        const label = select.closest("label");
+
+        if (label) {
+
+            const title = document.createElement("div");
+            title.className = "sm-admin-status-label";
+            title.textContent = "Update Order Status";
+
+            label.after(select);
+            label.replaceWith(title);
+
+        }
+
+        const dropdown = document.createElement("details");
+        dropdown.className = "sm-admin-dropdown";
+
+        const trigger = document.createElement("summary");
+        trigger.className = "sm-admin-dropdown-trigger";
+
+        const selectedText = document.createElement("span");
+
+        trigger.appendChild(selectedText);
+
+        const arrow = document.createElement("span");
+        arrow.className = "sm-admin-dropdown-arrow";
+
+        trigger.appendChild(arrow);
+
+        const menu = document.createElement("div");
+        menu.className = "sm-admin-dropdown-menu";
+
+        dropdown.append(trigger, menu);
+
+        select.after(dropdown);
+        select.hidden = true;
+
+
+        function syncDropdown() {
+
+            selectedText.textContent =
+                select.selectedOptions[0]?.textContent.trim()
+                || "Select Status";
+
+            trigger.setAttribute(
+                "aria-label",
+                (select.id === "admin-status-filter"
+                    ? "Filter by status: "
+                    : "Update order status: ")
+                + selectedText.textContent
+            );
+
+            menu.querySelectorAll("button").forEach(button => {
+
+                const selected = button.dataset.value === select.value;
+
+                button.classList.toggle("is-selected", selected);
+
+                button.setAttribute(
+                    "aria-pressed",
+                    String(selected)
+                );
+
+            });
+
+        }
+
+
+        Array.from(select.options).forEach(option => {
+
+            if (option.disabled) return;
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "sm-admin-dropdown-option";
+            button.dataset.value = option.value;
+
+            const dot = document.createElement("span");
+
+            dot.className = "sm-admin-dropdown-dot " +
+                option.value.toLowerCase().replaceAll(" ", "-");
+
+            const name = document.createElement("span");
+            name.textContent = option.textContent.trim();
+
+            const check = document.createElement("span");
+            check.className = "sm-admin-dropdown-check";
+            check.textContent = "✓";
+
+            button.append(dot, name, check);
+
+            button.addEventListener("click", function () {
+
+                select.value = option.value;
+
+                syncDropdown();
+
+                dropdown.open = false;
+
+                trigger.focus();
+
+                select.dispatchEvent(
+                    new Event("change", { bubbles: true })
+                );
+
+            });
+
+            menu.appendChild(button);
+
+        });
+
+        select.addEventListener("change", syncDropdown);
+
+
+        document.getElementById("admin-clear-filters")
+            .addEventListener("click", function () {
+
+                if (select.isConnected) {
+                    syncDropdown();
+                }
+
+            });
+
+
+        dropdown.addEventListener("toggle", function () {
+
+            if (dropdown.open) {
+
+                document.querySelectorAll(".sm-admin-dropdown[open]")
+                    .forEach(other => {
+
+                        if (other !== dropdown) {
+                            other.open = false;
+                        }
+
+                    });
+
+            }
+
+        });
+
+        syncDropdown();
+
+    }
+
+
+    function initializeDropdowns() {
+
+        document.querySelectorAll(
+            "#admin-status-filter, .order-status-select"
+        ).forEach(createDropdown);
+
+    }
+
+
+    document.addEventListener("click", function (event) {
+
+        document.querySelectorAll(".sm-admin-dropdown[open]")
+            .forEach(dropdown => {
+
+                if (!dropdown.contains(event.target)) {
+                    dropdown.open = false;
+                }
+
+            });
+
+    });
+
+
+    document.addEventListener("keydown", function (event) {
+
+        if (event.key === "Escape") {
+
+            document.querySelectorAll(".sm-admin-dropdown[open]")
+                .forEach(dropdown => {
+
+                    dropdown.open = false;
+
+                    dropdown.querySelector("summary").focus();
+
+                });
+
+        }
+
+    });
+
+
+    // Recreate dropdowns whenever orders are rendered
+
+    const observer = new MutationObserver(initializeDropdowns);
+
+    observer.observe(
+        document.getElementById("admin-orders-list"),
+        {
+            childList: true,
+            subtree: true
+        }
+    );
+
+    initializeDropdowns();
+
+})();

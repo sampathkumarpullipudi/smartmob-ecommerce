@@ -7,7 +7,7 @@
     <title>Help & Support | SmartMob</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="sm-help-page">
 
     
 <header>
@@ -59,90 +59,261 @@
 </header>
 
 
-    <section class="help-section">
-        <h1>How Can We Help You?</h1>
-        <p>We're here to help you with your SmartMob shopping experience.</p>
+<main class="sm-help-main">
 
-        <div class="help-card">
-    <h2>Need Help? Chat With Us!</h2>
-    <p>Select your order and product so we can help you faster.</p>
+    <!-- SUPPORT BANNER -->
 
-    <div class="support-form">
+    <div class="sm-help-banner">
 
-        <label for="support-order">Select Your Order</label>
-        <select id="support-order">
-            <option value="">Choose an order</option>
-        </select>
+        <div class="sm-help-banner-icon">
 
-       <label>Select Products With Problems</label>
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
 
-<button
-    type="button"
-    id="support-product-toggle"
-    class="support-products-toggle"
-    aria-expanded="false">
-    Choose Products ▼
-</button>
+                <path d="M3 14v-3a9 9 0 0 1 18 0v3"></path>
 
-<div
-    id="support-product-list"
-    class="support-product-list"
-    hidden>
-    <p>Please select an order first.</p>
-</div>
+                <rect x="3" y="11"
+                      width="4" height="7"
+                      rx="2"></rect>
 
-        <label for="support-issue">Describe Your Problem</label>
-        <textarea
-            id="support-issue"
-            rows="4"
-            placeholder="Example: I received a damaged product..."
-        ></textarea>
+                <rect x="17" y="11"
+                      width="4" height="7"
+                      rx="2"></rect>
 
-        <a
-            href="#"
-            id="whatsapp-support-link"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="whatsapp-support-btn">
-            Chat With Us on WhatsApp
-        </a>
+                <path d="M19 18v1a2 2 0 0 1-2 2h-5"></path>
+
+            </svg>
+
+        </div>
+
+        <h1>How can we help you?</h1>
+
+        <p>Get help with your orders and products.</p>
 
     </div>
 
-    <p class="support-number">WhatsApp: +91 8919176160</p>
-</div>
-    </section>
-    <!-- SMARTMOB FAQ SECTION -->
-<section class="faq-section">
+    <!-- MAIN SUPPORT LAYOUT -->
 
-    <h2>Frequently Asked Questions</h2>
-    <p>Find answers to common questions about SmartMob.</p>
+    <div class="sm-help-layout">
 
-    <div class="faq-container">
+        <!-- LEFT SIDE - ORDER SUPPORT -->
 
-        <details class="faq-item">
-            <summary>How can I track my order?</summary>
-            <p>Visit My Orders from your profile to check your order status.</p>
-        </details>
+        <section class="sm-support-card">
 
-        <details class="faq-item">
-            <summary>How can I cancel my order?</summary>
-            <p>Visit My Orders and check whether your order can be cancelled.</p>
-        </details>
+            <h2>Order Support</h2>
 
-        <details class="faq-item">
-            <summary>How can I return a product?</summary>
-            <p>Please contact our support team through WhatsApp for return assistance.</p>
-        </details>
+            <p class="sm-support-description">
+                Tell us about the issue with your order.
+            </p>
 
-        <details class="faq-item">
-            <summary>How can I contact SmartMob?</summary>
-            <p>Click the WhatsApp support button above to contact us directly.</p>
-        </details>
+            <div class="support-form">
+
+                <!-- Select Order -->
+
+                <label for="support-order-button"
+       id="support-order-label">
+
+    Select Your Order
+
+</label>
+
+<div class="sm-order-dropdown">
+
+    <!-- Original Select - Used by JavaScript -->
+
+    <select id="support-order" hidden>
+
+        <option value="">Choose an order</option>
+
+    </select>
+
+    <!-- Visible Dropdown Button -->
+
+    <button
+        type="button"
+        id="support-order-button"
+        class="sm-order-dropdown-button"
+        aria-expanded="false"
+        aria-controls="support-order-menu"
+        aria-labelledby="support-order-label support-order-selected">
+
+        <span id="support-order-selected">
+            Choose an order
+        </span>
+
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             aria-hidden="true">
+
+            <path d="M6 9l6 6 6-6"></path>
+
+        </svg>
+
+    </button>
+
+    <!-- Custom Dropdown Options -->
+
+    <div
+        id="support-order-menu"
+        class="sm-order-dropdown-menu"
+        role="group"
+        aria-label="Available orders"
+        hidden>
 
     </div>
 
-</section>
+</div>
+                <p id="support-order-date" aria-live="polite"></p>
+
+                <!-- Select Products -->
+
+                <label for="support-product-toggle">
+                    Select Affected Products
+                </label>
+
+                <button
+                    type="button"
+                    id="support-product-toggle"
+                    class="support-products-toggle"
+                    aria-expanded="false"
+                    aria-controls="support-product-list">
+
+                    Choose Products ▼
+
+                </button>
+
+                <div
+                    id="support-product-list"
+                    class="support-product-list"
+                    hidden>
+
+                    <p>Please select an order first.</p>
+
+                </div>
+
+                <!-- Problem Description -->
+
+                <label for="support-issue">
+                    Describe Your Problem
+                </label>
+
+                <textarea
+                    id="support-issue"
+                    rows="5"
+                    placeholder="Tell us what happened with your order..."></textarea>
+
+                <!-- WhatsApp Button -->
+
+                <button
+                    type="button"
+                    id="whatsapp-support-link"
+                    class="whatsapp-support-btn">
+
+                    Continue to WhatsApp →
+
+                </button>
+
+                <p class="sm-whatsapp-note">
+
+                    Review and send your prepared message
+                    in WhatsApp.
+
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- RIGHT SIDE - FAQ -->
+
+        <section class="sm-faq-section">
+
+            <h2>Frequently Asked Questions</h2>
+
+            <div class="sm-faq-list">
+
+                <details class="faq-item">
+
+                    <summary>
+                        How can I track my order?
+                    </summary>
+
+                    <p>
+                        Visit My Orders from your profile
+                        to check your order status.
+                    </p>
+
+                </details>
+
+                <details class="faq-item">
+
+                    <summary>
+                        How can I cancel my order?
+                    </summary>
+
+                    <p>
+                        Visit My Orders and check whether
+                        your order can be cancelled.
+                    </p>
+
+                </details>
+
+                <details class="faq-item">
+
+                    <summary>
+                        How can I return a product?
+                    </summary>
+
+                    <p>
+                        Contact our support team through
+                        WhatsApp for return assistance.
+                    </p>
+
+                </details>
+
+                <details class="faq-item">
+
+                    <summary>
+                        How can I contact SmartMob?
+                    </summary>
+
+                    <p>
+                        Complete the support form and
+                        continue to WhatsApp.
+                    </p>
+
+                </details>
+
+            </div>
+
+            <!-- Quick Order Link -->
+
+            <div class="sm-support-orders">
+
+                <h3>Track your orders</h3>
+
+                <p>Check your latest order status.</p>
+
+                <a href="my-orders.html">
+
+                    View My Orders →
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
 
     <footer>
         <p>© 2026 SmartMob. All rights reserved.</p>
@@ -184,9 +355,6 @@
     }
 })();
 </script>
-
-</body>
-</html>
 
 </body>
 </html>

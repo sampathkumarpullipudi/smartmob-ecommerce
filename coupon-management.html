@@ -7,7 +7,7 @@
     <title>Coupon Management - SmartMob</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="sm-coupon-page">
 
         <header>
 
@@ -63,40 +63,117 @@
             <h2 id="coupon-form-heading">Add New Coupon</h2>
 
             <form id="coupon-form">
-                <label for="admin-coupon-code">Coupon Code</label>
-                <input type="text" id="admin-coupon-code"
-                    placeholder="Example: SAVE15" required>
 
-                <label for="admin-coupon-type">Discount Type</label>
-                <select id="admin-coupon-type" required>
-                    <option value="percentage">Percentage (%)</option>
-                    <option value="flat">Flat Amount (₹)</option>
-                </select>
+    <div class="sm-coupon-form-grid">
 
-                <label for="admin-coupon-discount">Discount Value</label>
-                <input type="number" id="admin-coupon-discount"
-                    min="1" placeholder="Example: 15" required>
+        <div class="sm-coupon-field">
 
-                <label for="admin-coupon-minimum">Minimum Purchase (₹)</label>
-                <input type="number" id="admin-coupon-minimum"
-                    min="0" value="0" required>
+            <label for="admin-coupon-code">Coupon Code</label>
 
-                <label for="admin-coupon-maximum">Maximum Discount (₹)</label>
-                <input type="number" id="admin-coupon-maximum"
-                    min="0" placeholder="Example: 500">
+            <input type="text"
+                   id="admin-coupon-code"
+                   placeholder="Example: SAVE15"
+                   required>
 
-                <label for="admin-coupon-expiry">Expiry Date</label>
-                <input type="date" id="admin-coupon-expiry">
+        </div>
 
-                <button type="submit" id="save-coupon-btn">
-                    Add Coupon
+        <div class="sm-coupon-field">
+
+            <div class="sm-coupon-field-label" id="discount-type-label">
+                Discount Type
+            </div>
+
+            <select id="admin-coupon-type" hidden required>
+                <option value="percentage">Percentage (%)</option>
+                <option value="flat">Flat Amount (₹)</option>
+            </select>
+
+            <div class="sm-coupon-type-buttons"
+                 role="group"
+                 aria-labelledby="discount-type-label">
+
+                <button type="button" data-type="percentage">
+                    Percentage (%)
                 </button>
 
-                <button type="button" id="cancel-coupon-edit"
-                    style="display:none;">
-                    Cancel Edit
+                <button type="button" data-type="flat">
+                    Flat Amount (₹)
                 </button>
-            </form>
+
+            </div>
+
+        </div>
+
+        <div class="sm-coupon-field">
+
+            <label for="admin-coupon-discount">
+                Discount Value
+            </label>
+
+            <input type="number"
+                   id="admin-coupon-discount"
+                   min="1"
+                   placeholder="Example: 15"
+                   required>
+
+        </div>
+
+        <div class="sm-coupon-field">
+
+            <label for="admin-coupon-minimum">
+                Minimum Purchase (₹)
+            </label>
+
+            <input type="number"
+                   id="admin-coupon-minimum"
+                   min="0"
+                   value="0"
+                   required>
+
+        </div>
+
+        <div class="sm-coupon-field">
+
+            <label for="admin-coupon-maximum">
+                Maximum Discount (₹)
+            </label>
+
+            <input type="number"
+                   id="admin-coupon-maximum"
+                   min="1"
+                   placeholder="Example: 500"
+                   required>
+
+        </div>
+
+        <div class="sm-coupon-field">
+
+            <label for="admin-coupon-expiry">
+                Expiry Date (Optional)
+            </label>
+
+            <input type="date"
+                   id="admin-coupon-expiry">
+
+        </div>
+
+    </div>
+
+    <div class="sm-coupon-form-actions">
+
+        <button type="submit" id="save-coupon-btn">
+            Add Coupon
+        </button>
+
+        <button type="button"
+                id="cancel-coupon-edit"
+                style="display:none;">
+            Cancel Edit
+        </button>
+
+    </div>
+
+</form>
         </div>
 
         <div class="admin-products">

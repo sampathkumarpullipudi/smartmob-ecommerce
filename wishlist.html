@@ -86,7 +86,7 @@
 
 </head>
 
-<body>
+<body class="sm-wishlist-page">
 
     <!-- Navigation -->
     <header>
@@ -146,15 +146,23 @@
     <!-- Wishlist Section -->
     <section class="wishlist-section">
 
-        <h1>My Wishlist ❤️</h1>
+    <div class="sm-wishlist-heading">
 
-        <div id="wishlist-items">
+        <h1>My Wishlist</h1>
 
-            <!-- Wishlist products appear here -->
+        <span id="wishlist-count" aria-live="polite">
+            0 saved products
+        </span>
 
-        </div>
+    </div>
 
-    </section>
+    <div id="wishlist-items">
+
+        <!-- Wishlist products appear here -->
+
+    </div>
+
+</section>
 
 
     <!-- Footer -->
@@ -166,7 +174,7 @@
 
 
     <!-- Wishlist JavaScript -->
-    <script src="js/wishlist.js"></script>
+    
 
 
     <!-- Profile Dropdown JavaScript -->

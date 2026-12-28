@@ -36,6 +36,7 @@ productToggle.addEventListener("click", function () {
     }
 
     if (!loggedInUser || !loggedInUser.email) {
+        whatsappLink.disabled = true;
         orderSelect.innerHTML =
             '<option value="">Please login to view your orders</option>';
         return;
@@ -48,19 +49,27 @@ productToggle.addEventListener("click", function () {
     );
 
     if (userOrders.length === 0) {
+        whatsappLink.disabled = true;
         orderSelect.innerHTML =
             '<option value="">No orders found</option>';
         return;
     }
 
     // Load orders
-    userOrders.forEach((order, index) => {
-        const option = document.createElement("option");
-        option.value = index;
-        option.textContent =
-            `${order.orderId || "Order"} - ${order.orderDate || ""}`;
-        orderSelect.appendChild(option);
-    });
+    // Load orders
+
+userOrders.forEach((order, index) => {
+
+    const option = document.createElement("option");
+
+    option.value = index;
+
+    option.textContent =
+        `${order.orderId || "Order"} - ${order.orderDate || ""}`;
+
+    orderSelect.appendChild(option);
+
+});
 
     // Load multiple product checkboxes
     orderSelect.addEventListener("change", function () {
@@ -70,6 +79,17 @@ productToggle.addEventListener("click", function () {
     productToggle.setAttribute("aria-expanded", "false");
 
         const selectedOrder = userOrders[Number(orderSelect.value)];
+        const orderDateHint =
+    document.getElementById("support-order-date");
+
+if (orderDateHint) {
+
+    orderDateHint.textContent =
+        orderSelect.value !== "" && selectedOrder?.orderDate
+            ? "Order placed: " + selectedOrder.orderDate
+            : "";
+
+}
 
         if (!selectedOrder || orderSelect.value === "") {
             productList.innerHTML = "<p>Please select an order first.</p>";
@@ -153,8 +173,23 @@ productToggle.addEventListener("click", function () {
         }
 
         const selectedProducts = Array.from(selectedCheckboxes)
-            .map(checkbox => products[Number(checkbox.value)])
-            .filter(Boolean);
+    .map(checkbox => {
+
+        const product = products[Number(checkbox.value)];
+
+        if (!product) return null;
+
+        const quantitySelect = checkbox
+            .closest(".support-product-option")
+            ?.querySelector(".support-issue-quantity");
+
+        return {
+            ...product,
+            quantity: Number(quantitySelect?.value) || 1
+        };
+
+    })
+    .filter(Boolean);
 
         const issue = issueInput.value.trim();
 
@@ -192,4 +227,190 @@ Please help me resolve this issue.`;
 
         window.open(whatsappURL, "_blank");
     });
+});
+
+// =========================================
+// SMARTMOB CUSTOM ORDER DROPDOWN
+// =========================================
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const select =
+        document.getElementById("support-order");
+
+    const button =
+        document.getElementById("support-order-button");
+
+    const menu =
+        document.getElementById("support-order-menu");
+
+    const selectedText =
+        document.getElementById("support-order-selected");
+
+    const dropdown =
+        document.querySelector(".sm-order-dropdown");
+
+    if (!select || !button || !menu ||
+        !selectedText || !dropdown) return;
+
+    // Close dropdown
+
+    function closeDropdown() {
+
+        menu.hidden = true;
+
+        button.setAttribute(
+            "aria-expanded", "false"
+        );
+
+    }
+
+    // Display selected order
+
+    function updateSelectedOrder() {
+
+        const option =
+            select.options[select.selectedIndex];
+
+        selectedText.textContent = option
+            ? option.textContent.split(" - ")[0]
+            : "Choose an order";
+
+    }
+
+    // Create custom options
+
+    function renderOptions() {
+
+        menu.innerHTML = "";
+
+        Array.from(select.options).forEach(option => {
+
+            const item = document.createElement("button");
+
+            item.type = "button";
+
+            item.className = "sm-order-option";
+
+            const parts = option.textContent.split(" - ");
+
+            const title = document.createElement("span");
+
+            title.className = "sm-order-option-title";
+
+            title.textContent = parts[0];
+
+            item.appendChild(title);
+
+            // Order date on separate line
+
+            if (parts.length > 1) {
+
+                const date = document.createElement("span");
+
+                date.className = "sm-order-option-date";
+
+                date.textContent =
+                    parts.slice(1).join(" - ");
+
+                item.appendChild(date);
+
+            }
+
+            const isSelected =
+                option.value === select.value;
+
+            item.classList.toggle(
+                "is-selected", isSelected
+            );
+
+            item.setAttribute(
+                "aria-pressed", String(isSelected)
+            );
+
+            // Select order
+
+            item.addEventListener("click", function () {
+
+                select.value = option.value;
+
+                select.dispatchEvent(
+                    new Event("change", {
+                        bubbles: true
+                    })
+                );
+
+                updateSelectedOrder();
+
+                renderOptions();
+
+                closeDropdown();
+
+                button.focus();
+
+            });
+
+            menu.appendChild(item);
+
+        });
+
+    }
+
+    // Open and close dropdown
+
+    button.addEventListener("click", function () {
+
+        if (menu.hidden) {
+
+            renderOptions();
+
+            menu.hidden = false;
+
+            button.setAttribute(
+                "aria-expanded", "true"
+            );
+
+        } else {
+
+            closeDropdown();
+
+        }
+
+    });
+
+    // Close when clicking outside
+
+    document.addEventListener("click", function (event) {
+
+        if (!dropdown.contains(event.target)) {
+
+            closeDropdown();
+
+        }
+
+    });
+
+    // Close using Escape
+
+    dropdown.addEventListener("keydown", function (event) {
+
+        if (event.key === "Escape") {
+
+            closeDropdown();
+
+            button.focus();
+
+        }
+
+    });
+
+    // Initial display
+
+    updateSelectedOrder();
+
+    renderOptions();
+
+    button.disabled = !Array.from(select.options)
+        .some(option => option.value !== "");
+
 });

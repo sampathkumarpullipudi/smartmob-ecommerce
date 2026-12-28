@@ -88,7 +88,7 @@
 
 </head>
 
-<body>
+<body class="sm-admin-dashboard">
 
     <!-- ==================================
          ADMIN HEADER
@@ -145,6 +145,64 @@
          ADMIN DASHBOARD
     ================================== -->
 
+    <div class="sm-admin-shell">
+
+    <!-- ADMIN SIDEBAR -->
+
+    <aside class="sm-admin-sidebar">
+
+        <div class="sm-sidebar-title">
+            Store Management
+        </div>
+
+        <nav class="sm-admin-navigation">
+
+            <a href="#sales-overview">
+
+                <span>Overview</span>
+
+            </a>
+
+            <a href="#add-product-section">
+
+                <span>Add Product</span>
+
+            </a>
+
+            <a href="#manage-products">
+
+                <span>Manage Products</span>
+
+            </a>
+
+            <a href="admin-orders.html">
+
+                <span>Manage Orders</span>
+
+            </a>
+
+            <a href="coupon-management.html">
+
+                <span>Coupon Management</span>
+
+            </a>
+
+        </nav>
+
+        <div class="sm-sidebar-bottom">
+
+            <a href="index.html">
+
+                View Website ↗
+
+            </a>
+
+        </div>
+
+    </aside>
+
+    <!-- ADMIN MAIN CONTENT -->
+
     <section class="admin-section">
 
         <h1>Admin Dashboard</h1>
@@ -156,7 +214,7 @@
              SALES OVERVIEW
         ================================== -->
 
-        <div class="admin-statistics">
+        <div class="admin-statistics" id="sales-overview">
 
             <h2>Sales Overview</h2>
 
@@ -165,19 +223,65 @@
 
             <div class="sales-date-filter">
 
-                <label for="sales-period">Select Period:</label>
+                <label for="sales-period-button"
+       id="sales-period-label">
+    Select Period:
+</label>
 
-                <select id="sales-period">
+<div class="sm-order-dropdown sm-sales-dropdown">
 
-                    <option value="all">All Time</option>
-                    <option value="today">Today</option>
-                    <option value="7days">Last 7 Days</option>
-                    <option value="30days">Last 30 Days</option>
-                    <option value="month">This Month</option>
-                    <option value="year">This Year</option>
-                    <option value="custom">Custom Date Range</option>
+    <!-- Original Select - Hidden -->
 
-                </select>
+    <select id="sales-period" hidden>
+
+        <option value="all">All Time</option>
+        <option value="today">Today</option>
+        <option value="7days">Last 7 Days</option>
+        <option value="30days">Last 30 Days</option>
+        <option value="month">This Month</option>
+        <option value="year">This Year</option>
+        <option value="custom">Custom Date Range</option>
+
+    </select>
+
+    <!-- Custom Dropdown Button -->
+
+    <button
+        type="button"
+        id="sales-period-button"
+        class="sm-order-dropdown-button"
+        aria-expanded="false"
+        aria-controls="sales-period-menu"
+        aria-labelledby="sales-period-label sales-period-selected">
+
+        <span id="sales-period-selected">
+            All Time
+        </span>
+
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             aria-hidden="true">
+
+            <path d="M6 9l6 6 6-6"></path>
+
+        </svg>
+
+    </button>
+
+    <!-- Dropdown Menu -->
+
+    <div
+        id="sales-period-menu"
+        class="sm-order-dropdown-menu"
+        role="group"
+        aria-label="Sales periods"
+        hidden>
+
+    </div>
+
+</div>
 
 
                 <!-- CUSTOM DATE RANGE -->
@@ -195,6 +299,9 @@
                     <button type="button" id="apply-date-filter">
                         Apply
                     </button>
+                    <button type="button" id="reset-date-filter">
+    Reset Filter
+</button>
 
                 </div>
 
@@ -202,11 +309,13 @@
 
 
             <!-- STATISTICS CARDS -->
+             <p id="sales-filter-message"
+   aria-live="polite"></p>
 
             <div class="statistics-grid">
 
                 <div class="stat-card">
-                    <h3>Total Revenue</h3>
+                    <h3>Total Order Value</h3>
                     <p id="total-revenue">₹0</p>
                 </div>
 
@@ -308,129 +417,115 @@
              ADD / EDIT PRODUCT FORM
         ================================== -->
 
-        <div class="admin-form">
+        <div class="admin-form" id="add-product-section">
 
             <h2 id="form-heading">Add New Product</h2>
 
             <form id="product-form">
 
+    <div class="sm-admin-form-grid">
 
-                <!-- PRODUCT NAME -->
+        <div class="sm-admin-field">
+            <label for="mobile-name">Product Name</label>
+            <input type="text"
+                   id="mobile-name"
+                   placeholder="Enter product name"
+                   required>
+        </div>
 
-                <label for="mobile-name">Product Name</label>
+        <div class="sm-admin-field">
+            <label for="mobile-brand">Brand Name</label>
+            <input type="text"
+                   id="mobile-brand"
+                   placeholder="Enter brand name"
+                   required>
+        </div>
 
-                <input
-                    type="text"
-                    id="mobile-name"
-                    placeholder="Enter product name"
-                    required>
+        <div class="sm-admin-field">
+            <label for="mobile-category">Product Category</label>
 
+            <select id="mobile-category" required>
+                <option value="">Select Category</option>
+                <option value="Mobiles">Mobiles</option>
+                <option value="Earbuds">Earbuds</option>
+                <option value="Headphones">Headphones</option>
+                <option value="Chargers">Chargers</option>
+                <option value="Power Banks">Power Banks</option>
+                <option value="Mobile Accessories">Mobile Accessories</option>
+                <option value="Smartwatches">Smartwatches</option>
+                <option value="Speakers">Speakers</option>
+            </select>
+        </div>
 
-                <!-- BRAND -->
+        <div class="sm-admin-field">
+            <label for="mobile-image">Product Image URL</label>
+            <input type="text"
+                   id="mobile-image"
+                   placeholder="Enter product image URL"
+                   required>
+        </div>
+        <div class="sm-admin-field sm-extra-image-field">
 
-                <label for="mobile-brand">Brand Name</label>
+    <label for="mobile-extra-images">
+        Additional Product Image URLs
+    </label>
 
-                <input
-                    type="text"
-                    id="mobile-brand"
-                    placeholder="Enter brand name"
-                    required>
+    <textarea
+        id="mobile-extra-images"
+        rows="4"
+        placeholder="Enter one image URL per line"></textarea>
 
-
-                <!-- PRODUCT CATEGORY -->
-
-                <label for="mobile-category">Product Category</label>
-
-                <select id="mobile-category" required>
-
-                    <option value="">Select Category</option>
-
-                    <option value="Mobiles">Mobiles</option>
-
-                    <option value="Earbuds">Earbuds</option>
-
-                    <option value="Headphones">Headphones</option>
-
-                    <option value="Chargers">Chargers</option>
-
-                    <option value="Power Banks">Power Banks</option>
-
-                    <option value="Mobile Accessories">Mobile Accessories</option>
-
-                    <option value="Smartwatches">Smartwatches</option>
-
-                    <option value="Speakers">Speakers</option>
-
-                </select>
-
-
-                <!-- SELLING PRICE -->
-
-                <label for="mobile-price">Selling Price (₹)</label>
-
-                <input
-                    type="number"
-                    id="mobile-price"
-                    placeholder="Enter selling price"
-                    min="1"
-                    required>
-
-
-                <!-- ORIGINAL PRICE -->
-
-                <label for="mobile-old-price">Original Price (₹)</label>
-
-                <input
-                    type="number"
-                    id="mobile-old-price"
-                    placeholder="Enter original price"
-                    min="1"
-                    required>
-
-
-                <!-- PRODUCT IMAGE -->
-
-                <label for="mobile-image">Product Image URL</label>
-
-                <input
-                    type="text"
-                    id="mobile-image"
-                    placeholder="Enter product image URL"
-                    required>
-                    <!-- PRODUCT SPECIFICATIONS -->
-
-<!-- PRODUCT SPECIFICATIONS -->
-
-<div id="product-specifications">
-
-    <h3>Technical Specifications</h3>
-
-    <p>Enter specifications matching the selected product model.</p>
-
-    <div id="specification-inputs"></div>
+    <p class="sm-image-field-hint">
+        Optional. Add front, back and side view images.
+    </p>
 
 </div>
 
+        <div class="sm-admin-field">
+            <label for="mobile-price">Selling Price (₹)</label>
+            <input type="number"
+                   id="mobile-price"
+                   placeholder="Enter selling price"
+                   min="1"
+                   required>
+        </div>
 
-                <!-- SUBMIT BUTTON -->
+        <div class="sm-admin-field">
+            <label for="mobile-old-price">Original Price (₹)</label>
+            <input type="number"
+                   id="mobile-old-price"
+                   placeholder="Enter original price"
+                   min="1"
+                   required>
+        </div>
 
-                <button type="submit" id="save-button">
-                    Add Product
-                </button>
+    </div>
 
+    <div id="product-specifications">
 
-                <!-- CANCEL EDIT -->
+        <h3>Technical Specifications</h3>
 
-                <button
-                    type="button"
-                    id="cancel-edit"
-                    style="display:none;">
+        <p>Enter specifications matching the selected product model.</p>
 
-                    Cancel Edit
+        <div id="specification-inputs"></div>
 
-                </button>
+    </div>
 
-            </form>
+    <div class="sm-admin-form-actions">
+
+        <button type="submit" id="save-button">
+            Add Product
+        </button>
+
+        <button type="button"
+                id="cancel-edit"
+                style="display: none;">
+            Cancel Edit
+        </button>
+
+    </div>
+
+</form>
 
         </div>
 
@@ -439,7 +534,7 @@
              MANAGE PRODUCTS
         ================================== -->
 
-        <div class="admin-products">
+        <div class="admin-products" id="manage-products">
 
             <h2>Manage Products</h2>
 
@@ -449,6 +544,7 @@
         
 
     </section>
+    </div>
 
 
     <!-- ==================================

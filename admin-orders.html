@@ -88,7 +88,7 @@
 
 </head>
 
-<body>
+<body class="sm-admin-orders-page">
 
     <!-- ==================================
          ADMIN HEADER
@@ -146,15 +146,53 @@
 
     <section class="admin-orders-section">
 
-        <h1>Customer Orders</h1>
+    <a href="admin.html" class="sm-orders-back">
+        ← Back to Dashboard
+    </a>
 
-        <div id="admin-orders-list">
+    <div class="sm-admin-orders-heading">
 
-            <!-- Orders will appear here -->
-
+        <div>
+            <h1>Customer Orders</h1>
+            <p>Manage customer orders and delivery status.</p>
         </div>
 
-    </section>
+        <span id="admin-order-count"></span>
+
+    </div>
+
+    <!-- Order Filters -->
+
+    <div class="sm-admin-order-filters">
+
+        <input type="search"
+               id="admin-order-search"
+               aria-label="Search orders"
+               placeholder="Search order ID, name, email or phone...">
+
+        <select id="admin-status-filter"
+                aria-label="Filter by order status">
+
+            <option value="all">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Order Placed">Order Placed</option>
+            <option value="Shipped">Shipped</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Cancelled">Cancelled</option>
+
+        </select>
+
+        <button type="button" id="admin-clear-filters">
+            Clear Filters
+        </button>
+
+    </div>
+
+    <div id="admin-order-message" role="status"></div>
+
+    <div id="admin-orders-list"></div>
+
+</section>
 
 
     <!-- ==================================

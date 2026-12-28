@@ -8,76 +8,104 @@ function getWishlist() {
 
 // Display wishlist products
 function displayWishlist() {
-    const wishlistItems = document.getElementById("wishlist-items");
+
+    const wishlistItems =
+        document.getElementById("wishlist-items");
+
+    const wishlistCount =
+        document.getElementById("wishlist-count");
 
     if (!wishlistItems) return;
 
     const wishlist = getWishlist();
 
-    // Check empty wishlist
+    if (wishlistCount) {
+        wishlistCount.textContent =
+            `${wishlist.length} saved ${wishlist.length === 1
+                ? "product"
+                : "products"}`;
+    }
+
+    const escapeHTML = value => String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+    // Empty Wishlist
+
     if (wishlist.length === 0) {
+
         wishlistItems.innerHTML = `
-    <div class="empty-wishlist">
+            <div class="sm-wishlist-empty">
 
-        <div class="empty-wishlist-icon">
-            <span>♡</span>
-        </div>
+                <div class="sm-wishlist-empty-icon">
+                    ♡
+                </div>
 
-        <h2>Your Wishlist is Waiting!</h2>
+                <h2>Your wishlist is empty</h2>
 
-        <p>
-            You haven't saved any products yet.
-            Explore our collection and save your favourites here.
-        </p>
+                <p>
+                    Save your favourite products and
+                    find them here whenever you want.
+                </p>
 
-        <a href="products.html" class="browse-mobiles-btn">
-            <span>Browse Products</span>
-            <span>→</span>
-        </a>
+                <a href="products.html"
+                   class="sm-wishlist-browse">
 
-        <div class="empty-wishlist-note">
-            ❤️ Your favourite products, all in one place!
-        </div>
+                    Browse Products →
 
-    </div>
-`;
+                </a>
 
-return;
+            </div>
+        `;
+
         return;
     }
 
-    // Display products
+    // Display Wishlist Products
+
     wishlistItems.innerHTML = wishlist.map(mobile => `
-        <div class="product-card wishlist-card" data-id="${Number(mobile.id)}">
 
-            <!-- Wishlist Heart Icon -->
+        <div class="wishlist-card sm-wishlist-card"
+             data-id="${Number(mobile.id)}">
+
             <button
-    class="wishlist-heart-icon"
-    type="button"
-    onclick="removeWishlist(${Number(mobile.id)}, this)"
-    aria-label="Remove from wishlist"
-    title="Remove from wishlist">
-    ♥
-</button>
+                class="wishlist-heart-icon"
+                type="button"
+                onclick="removeWishlist(${Number(mobile.id)}, this)"
+                aria-label="Remove from wishlist"
+                title="Remove from wishlist">
 
-            <!-- Clickable Product Image and Name -->
+                ♥
+
+            </button>
+
             <a href="product-details.html?id=${encodeURIComponent(mobile.id)}"
                class="product-details-link">
 
-                <img src="${mobile.image}" alt="${mobile.name}">
+                <div class="sm-wishlist-image">
 
-                <h3>${mobile.name}</h3>
+                    <img src="${escapeHTML(mobile.image)}"
+                         alt="${escapeHTML(mobile.name)}">
+
+                </div>
+
+                <span class="sm-wishlist-brand">
+                    ${escapeHTML(mobile.brand)}
+                </span>
+
+                <h3>${escapeHTML(mobile.name)}</h3>
 
             </a>
 
-            <!-- Product Price -->
-            <p class="price">
+            <p class="sm-wishlist-price">
                 ₹${Number(mobile.price).toLocaleString("en-IN")}
             </p>
 
-            <!-- Add to Cart -->
             <button
-                class="wishlist-cart"
+                class="sm-wishlist-cart"
                 type="button"
                 onclick="addWishlistToCart(${Number(mobile.id)})">
 
@@ -86,8 +114,10 @@ return;
             </button>
 
         </div>
+
     `).join("");
 }
+
 
 // Remove product from wishlist
 function removeWishlist(id, button) {

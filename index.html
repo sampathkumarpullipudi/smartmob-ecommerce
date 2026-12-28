@@ -83,75 +83,297 @@
     </style>
 </head>
 
-<body>
+<body class="sm-homepage">
 
     <!-- Navigation Bar -->
-    <header>
-        <h2>SMARTMOB</h2>
-        
+    <!-- SMARTMOB PREMIUM NAVIGATION BAR -->
 
-        <nav>
-            <a href="index.html">Home</a>
-            <a href="products.html">Products</a>
-            
+<header class="sm-header">
 
-            <!-- Profile Picture Dropdown -->
-            <div class="profile-dropdown">
+    <!-- Logo -->
+    <a href="index.html" class="sm-logo">
 
-                <button
-                    type="button"
+        <span class="sm-logo-icon">
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2">
+
+                <rect x="6" y="2"
+                      width="12" height="20"
+                      rx="3"/>
+
+                <path d="M10 18h4"/>
+
+            </svg>
+        </span>
+
+        <span class="sm-logo-text">
+            Smart<span>Mob</span>
+        </span>
+
+    </a>
+
+
+    <!-- Navigation Links -->
+    <nav class="sm-header-links">
+
+        <a href="index.html"
+           class="sm-active"
+           aria-current="page">
+            Home
+        </a>
+
+        <a href="products.html">
+            Products
+        </a>
+
+        <a href="help.html">
+            Support
+        </a>
+
+    </nav>
+
+
+    <!-- Header Search -->
+    <form class="sm-header-search"
+          id="header-search-form"
+          role="search">
+
+        <button type="submit"
+                aria-label="Search products">
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round">
+
+                <circle cx="11" cy="11" r="7"/>
+
+                <path d="m20 20-4-4"/>
+
+            </svg>
+
+        </button>
+
+        <input type="search"
+               id="header-search-input"
+               placeholder="Search products..."
+               aria-label="Search products"
+               autocomplete="off">
+
+    </form>
+
+
+    <!-- Header Actions -->
+    <div class="sm-header-actions">
+
+        <!-- Wishlist -->
+        <a href="wishlist.html"
+           class="sm-action-btn"
+           title="Wishlist"
+           aria-label="Wishlist">
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linejoin="round">
+
+                <path d="M20.8 4.6
+                         a5.5 5.5 0 0 0-7.8 0
+                         L12 5.7l-1.1-1.1
+                         a5.5 5.5 0 0 0-7.8 7.8
+                         L12 21l8.8-8.6
+                         a5.5 5.5 0 0 0 0-7.8Z"/>
+
+            </svg>
+
+        </a>
+
+
+        <!-- Shopping Cart -->
+        <a href="cart.html"
+           class="sm-action-btn sm-cart-btn"
+           id="header-cart-link"
+           title="Shopping Cart"
+           aria-label="Shopping Cart">
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <path d="M2 3h3l3 13h12l2-10H6"/>
+
+                <circle cx="9" cy="21" r="1"/>
+
+                <circle cx="19" cy="21" r="1"/>
+
+            </svg>
+
+            <span id="header-cart-count"
+                  class="sm-cart-count">
+
+                0
+
+            </span>
+
+        </a>
+
+
+        <!-- Profile Dropdown -->
+        <div class="profile-dropdown">
+
+            <button type="button"
                     id="profile-menu-btn"
                     class="profile-menu-btn"
                     aria-label="Open profile menu"
-                    aria-expanded="false">
+                    aria-expanded="false"
+                    aria-controls="profile-dropdown-menu">
 
-                    <img
-                        id="header-profile-picture"
-                        src="https://i.pravatar.cc/100?img=12"
-                        alt="User Profile"
-                    >
+                <img id="header-profile-picture"
+                     src="https://i.pravatar.cc/100?img=12"
+                     alt="User Profile">
 
-                </button>
+            </button>
 
-                <div
-                    class="profile-dropdown-menu"
-                    id="profile-dropdown-menu">
+            <div class="profile-dropdown-menu"
+                 id="profile-dropdown-menu">
 
-                    <a href="profile.html">My Profile</a>
-                    <a href="my-orders.html">My Orders</a>
-                    <a href="wishlist.html">Wishlist</a>
-                    <a href="cart.html">Cart</a>
-                    <a href="admin-login.html">Admin</a>
-                    <a href="help.html">Help & Support</a>
-                    <a href="#" id="dropdown-logout">Logout</a>
+                <a href="login.html" id="header-login">
+                    Login
+                </a>
 
-                </div>
+                <a href="profile.html">
+                    My Profile
+                </a>
+
+                <a href="my-orders.html">
+                    My Orders
+                </a>
+
+                <a href="wishlist.html">
+                    Wishlist
+                </a>
+
+                <a href="cart.html">
+                    Cart
+                </a>
+
+                <a href="help.html">
+                    Help &amp; Support
+                </a>
+
+                <a href="admin-login.html">
+                    Admin
+                </a>
+
+                <a href="#" id="dropdown-logout">
+                    Logout
+                </a>
 
             </div>
-            <button id="theme-toggle" type="button"
-        aria-label="Switch theme"
-        title="Switch theme">
-    🌙
-</button>
-        </nav>
-    </header>
+
+        </div>
+
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle"
+                type="button"
+                aria-label="Switch theme"
+                title="Switch theme">
+
+            🌙
+
+        </button>
+
+    </div>
+
+</header>
 
 
     <!-- Hero Section -->
     <!-- React Homepage Mount Point -->
 <!-- Hero Section -->
-<section class="hero">
+<!-- SMARTMOB PREMIUM HERO SECTION -->
 
-    <div id="welcome-user"></div>
+<section class="hero sm-hero">
 
-    <h1>Find Your Perfect Product</h1>
+    <!-- Hero Content -->
 
-    <p>
-        Discover the latest gadgets, electronics and accessories at amazing prices.
-    </p>
+    <div class="sm-hero-content">
 
-    <a href="products.html" class="btn">
-        Shop Now
+        <!-- Personalized Welcome -->
+
+        <div id="welcome-user"></div>
+
+        <!-- Main Heading -->
+
+        <h1>
+            Find Your Next
+            <span>Favourite Device.</span>
+        </h1>
+
+        <!-- Description -->
+
+        <p>
+            Discover the latest smartphones,
+            gadgets and accessories at amazing prices.
+        </p>
+
+        <!-- Shopping Button -->
+
+        <div class="sm-hero-buttons">
+
+            <a href="products.html"
+               class="btn sm-hero-shop">
+
+                Shop Now
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <path d="M5 12h14"/>
+
+                    <path d="m12 5 7 7-7 7"/>
+
+                </svg>
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Hero Product Image -->
+
+    <a href="products.html"
+       class="sm-hero-visual">
+
+        <div class="sm-hero-image-box">
+
+            <img
+                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTxBSZ2w_sigLkNTbrYzLFcYloZd-Q4oKl40bXj_1eMcg&s=10"
+                alt="iPhone 17 smartphone"
+                class="sm-hero-image">
+
+        </div>
+
+        <div class="sm-hero-product-name">
+
+            Explore Smartphones
+
+        </div>
+
     </a>
 
 </section>
@@ -162,31 +384,64 @@
 
     <!-- Products Section -->
     <section class="products">
+        <div class="sm-featured-heading">
 
         <h2 class="featured-title">Featured Products</h2>
+        <!-- PRODUCT FILTER TOOLBAR -->
+
+<div class="sm-filter-toolbar">
+
+    <!-- Product Results Count -->
+
+    <p id="home-product-count"
+       aria-live="polite">
+
+        Products
+
+    </p>
+
+    <!-- Mobile Filter Toggle -->
+
+    <button type="button"
+            id="home-filter-toggle"
+            aria-expanded="false"
+            aria-controls="home-filter-panel">
+
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round">
+
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+
+            <circle cx="8" cy="7" r="2"
+                    fill="currentColor"/>
+
+            <circle cx="16" cy="12" r="2"
+                    fill="currentColor"/>
+
+            <circle cx="10" cy="17" r="2"
+                    fill="currentColor"/>
+
+        </svg>
+
+        <span id="filter-toggle-text">
+            Show Filters
+        </span>
+
+    </button>
+
+</div>
+</div>
 
         <!-- Search and Filter Section -->
-        <div class="filter-section">
+        <div class="filter-section" id="home-filter-panel">
 
             <!-- Search Box -->
-            <div class="search-box">
+            <!-- Hidden Input for Existing Search Functionality -->
 
-                <input
-                    type="text"
-                    id="search"
-                    placeholder="Search products..."
-                    autocomplete="off"
-                >
-
-                <button
-                    type="button"
-                    id="clear-search-input"
-                    aria-label="Clear search"
-                    title="Clear search">
-                    &times;
-                </button>
-
-            </div>
+<input type="hidden" id="search" value="">
 
 
             <!-- Brand Filter -->
@@ -237,6 +492,7 @@
         <!-- Products -->
         <div id="product-list" class="product-grid">
         </div>
+
 
     </section>
 

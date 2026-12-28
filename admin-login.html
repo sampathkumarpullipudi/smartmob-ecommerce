@@ -7,8 +7,7 @@
     <title>Admin Login - SmartMob</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
-
+<body class="sm-auth-page sm-admin-login-page">
     <header>
         <h2>SMARTMOB ADMIN</h2>
         <nav>
@@ -16,35 +15,156 @@
         </nav>
     </header>
 
-    <section class="auth-section">
-        <div class="auth-box">
+    <section class="sm-auth-section">
+
+    <div class="sm-auth-card sm-admin-login-card">
+
+        <!-- Admin Logo -->
+
+        <div class="sm-admin-login-brand">
+
+            <div class="sm-admin-shield">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"></path>
+
+                    <path d="m9 12 2 2 4-4"></path>
+
+                </svg>
+
+            </div>
+
+            <div class="sm-admin-brand-name">
+
+                Smart<span>Mob</span>
+
+            </div>
+
+            <p>Admin Portal</p>
+
+        </div>
+
+        <!-- Login Heading -->
+
+        <div class="sm-auth-heading">
 
             <h1>Admin Login</h1>
 
-            <form id="admin-login-form">
-
-                <input
-                    type="email"
-                    id="admin-email"
-                    placeholder="Admin Email"
-                    required
-                >
-
-                <input
-                    type="password"
-                    id="admin-password"
-                    placeholder="Admin Password"
-                    required
-                >
-
-                <button type="submit">Login as Admin</button>
-
-            </form>
-
-            <p id="admin-login-message"></p>
+            <p>Manage products, orders and coupons.</p>
 
         </div>
-    </section>
+
+        <!-- Admin Login Form -->
+
+        <form id="admin-login-form">
+
+            <!-- Email Address -->
+
+            <div class="sm-auth-field">
+
+                <label for="admin-email">
+                    Admin Email
+                </label>
+
+                <div class="sm-admin-input">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7"
+                         aria-hidden="true">
+
+                        <rect x="3" y="5"
+                              width="18" height="14"
+                              rx="2"></rect>
+
+                        <path d="m3 7 9 6 9-6"></path>
+
+                    </svg>
+
+                    <input
+                        type="email"
+                        id="admin-email"
+                        placeholder="Enter admin email"
+                        autocomplete="username"
+                        required>
+
+                </div>
+
+            </div>
+
+            <!-- Password -->
+
+            <div class="sm-auth-field">
+
+                <label for="admin-password">
+                    Password
+                </label>
+
+                <div class="password-wrapper sm-admin-input">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7"
+                         aria-hidden="true">
+
+                        <rect x="4" y="10"
+                              width="16" height="11"
+                              rx="2"></rect>
+
+                        <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+
+                    </svg>
+
+                    <input
+                        type="password"
+                        id="admin-password"
+                        placeholder="Enter password"
+                        autocomplete="current-password"
+                        required>
+
+                    <button
+                        type="button"
+                        id="admin-toggle-password"
+                        class="toggle-password"
+                        aria-label="Show password">
+
+                        Show
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- Login Message -->
+
+            <p id="admin-login-message"
+               class="sm-auth-message"
+               aria-live="polite"></p>
+
+            <!-- Login Button -->
+
+            <button type="submit"
+                    class="sm-auth-submit">
+
+                Login as Admin →
+
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
 
     <footer>
         <p>© 2026 SmartMob. All Rights Reserved.</p>

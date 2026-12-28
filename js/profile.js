@@ -104,7 +104,9 @@ function displayAddresses() {
         <div class="saved-address-card">
 
             <h3>${escapeHTML(address.name)}
-                ${address.isDefault ? " ⭐ Default Address" : ""}
+                ${address.isDefault
+    ? '<span class="sm-default-address">Default</span>'
+    : ""}
             </h3>
 
             <p>${escapeHTML(address.phone)}</p>

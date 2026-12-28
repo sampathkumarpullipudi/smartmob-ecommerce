@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 
-<body>
+<body class="sm-auth-page">
 
     <!-- Header -->
     <header>
@@ -25,76 +25,189 @@
     </header>
 
     <!-- Signup Section -->
-    <section class="auth-section">
+<section class="sm-auth-section">
 
-        <div class="auth-box">
+    <div class="sm-auth-card">
 
-            <h1>Create Account</h1>
+        <!-- SmartMob Logo -->
 
-            <form id="signup-form">
+        <a href="index.html" class="sm-auth-logo">
 
-                <!-- Full Name -->
-                <input type="text"
-                    id="signup-name"
-                    placeholder="Full Name"
-                    required>
+            <span class="sm-auth-logo-icon">
 
-                <!-- Email -->
-                <input type="email"
-                    id="signup-email"
-                    placeholder="Email Address"
-                    required>
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     aria-hidden="true">
 
-                <!-- Password with Eye Icon -->
-                <div class="password-wrapper">
+                    <rect x="6" y="2"
+                          width="12" height="20"
+                          rx="3"></rect>
 
-                    <input type="password"
-                        id="signup-password"
-                        placeholder="Password"
-                        minlength="6"
-                        required>
+                    <path d="M10 18h4"></path>
 
-                    <button type="button"
-                        class="toggle-password"
-                        data-target="signup-password">
-                        👁
-                    </button>
+                </svg>
 
-                </div>
+            </span>
 
-                <!-- Confirm Password with Eye Icon -->
-                <div class="password-wrapper">
+            <span>Smart<span class="sm-auth-logo-blue">Mob</span></span>
 
-                    <input type="password"
-                        id="confirm-password"
-                        placeholder="Confirm Password"
-                        required>
+        </a>
 
-                    <button type="button"
-                        class="toggle-password"
-                        data-target="confirm-password">
-                        👁
-                    </button>
+        <!-- Login / Create Account Navigation -->
 
-                </div>
+        <div class="sm-auth-tabs">
 
-                <!-- Signup Button -->
-                <button type="submit">
-                    Sign Up
-                </button>
+            <a href="login.html">
+                Login
+            </a>
 
-            </form>
+            <a href="signup.html"
+               class="active"
+               aria-current="page">
 
-            <p>
-                Already have an account?
-                <a href="login.html">Login</a>
-            </p>
+                Create Account
 
-            <p id="signup-message"></p>
+            </a>
 
         </div>
 
-    </section>
+        <!-- Heading -->
+
+        <div class="sm-auth-heading">
+
+            <h1>Create your account</h1>
+
+            <p>Start shopping with SmartMob.</p>
+
+        </div>
+
+        <!-- Signup Form -->
+
+        <form id="signup-form">
+
+            <!-- Full Name -->
+
+            <div class="sm-auth-field">
+
+                <label for="signup-name">
+                    Full Name
+                </label>
+
+                <input
+                    type="text"
+                    id="signup-name"
+                    placeholder="Enter full name"
+                    autocomplete="name"
+                    required>
+
+            </div>
+
+            <!-- Email -->
+
+            <div class="sm-auth-field">
+
+                <label for="signup-email">
+                    Email Address
+                </label>
+
+                <input
+                    type="email"
+                    id="signup-email"
+                    placeholder="Enter your email"
+                    autocomplete="email"
+                    required>
+
+            </div>
+
+            <!-- Password -->
+
+            <div class="sm-auth-field">
+
+                <label for="signup-password">
+                    Password
+                </label>
+
+                <div class="password-wrapper">
+
+                    <input
+                        type="password"
+                        id="signup-password"
+                        placeholder="Enter password"
+                        autocomplete="new-password"
+                        minlength="6"
+                        aria-describedby="password-hint"
+                        required>
+
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        data-target="signup-password"
+                        aria-label="Show password">
+
+                        Show
+
+                    </button>
+
+                </div>
+
+                <p class="sm-password-hint"
+                   id="password-hint">
+
+                    Minimum 6 characters
+
+                </p>
+
+            </div>
+
+            <!-- Confirm Password -->
+
+            <div class="sm-auth-field">
+
+                <label for="confirm-password">
+                    Confirm Password
+                </label>
+
+                <div class="password-wrapper">
+
+                    <input
+                        type="password"
+                        id="confirm-password"
+                        placeholder="Confirm password"
+                        autocomplete="new-password"
+                        required>
+
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        data-target="confirm-password"
+                        aria-label="Show confirmation password">
+
+                        Show
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <p id="signup-message"
+               class="sm-auth-message"
+               aria-live="polite"></p>
+
+            <button type="submit"
+                    class="sm-auth-submit">
+
+                Create Account →
+
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
 
     <!-- Footer -->
     <footer>

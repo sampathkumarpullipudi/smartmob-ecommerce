@@ -25,6 +25,9 @@
                 <a href="checkout.html" class="mini-cart-checkout">
                     Proceed to Checkout
                 </a>
+                <a href="cart.html" class="sm-mini-view-cart">
+    View Shopping Cart
+</a>
             </div>
         </aside>
     `;
@@ -107,6 +110,10 @@
         }
 
         totalElement.textContent = formatPrice(total);
+        const miniCheckoutButton =
+    drawer.querySelector(".mini-cart-checkout");
+
+miniCheckoutButton.hidden = cart.length === 0;
     }
 
     function openCart() {
@@ -239,8 +246,8 @@ function animateProductToCart(imageSrc, sourceImage) {
     cartIcon.classList.add("cart-bounce");
 
     setTimeout(() => {
-        flyingImage.remove();
-    }, 850);
+    flyingImage.remove();
+}, 1250);
 }
 // Create and update floating cart icon
 function updateMiniCartIcon() {

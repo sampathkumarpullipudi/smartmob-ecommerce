@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 
-<body>
+<body class="sm-success-page">
 
     <header>
         <h2>SMARTMOB</h2>
@@ -24,31 +24,101 @@
 
     <section class="success-section">
 
-        <div class="success-box">
+    <div class="sm-confirmation-card">
 
-            <div class="success-icon">✓</div>
+        <!-- LEFT SIDE -->
 
-            <h1>Order Placed Successfully!</h1>
+        <div class="sm-confirmation-content">
 
-            <p>Thank you for shopping with SmartMob.</p>
+            <div class="sm-confirmation-icon">
 
-            <h3>Your Order ID:</h3>
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2.5"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
 
-            <p id="order-id"></p>
+                    <path d="M5 12l4 4L19 6"></path>
 
-            <p>Your order has been saved successfully.</p>
+                </svg>
 
-            <a href="my-orders.html" class="home-btn">
-    View My Orders
-</a>
+            </div>
 
-<a href="index.html" class="home-btn">
-    Continue Shopping
-</a>
+            <span class="sm-confirmation-status">
+                Order confirmed
+            </span>
+
+            <h1 id="confirmation-title">
+                Thank you for your order!
+            </h1>
+
+            <p id="confirmation-message">
+    Your order has been successfully placed.
+    Track its status in My Orders.
+</p>
+
+            <div class="sm-confirmation-actions">
+
+                <a href="my-orders.html"
+                   class="sm-confirmation-primary">
+
+                    View My Orders →
+
+                </a>
+
+                <a href="products.html"
+                   class="sm-confirmation-secondary">
+
+                    Continue Shopping →
+
+                </a>
+
+            </div>
 
         </div>
 
-    </section>
+        <!-- RIGHT SIDE -->
+
+        <div class="sm-confirmation-receipt">
+
+            <h2>Order Details</h2>
+
+            <div class="sm-receipt-field">
+
+                <span>Order ID</span>
+                <strong id="order-id"></strong>
+
+            </div>
+
+            <div class="sm-receipt-field">
+
+                <span>Payment Method</span>
+                <strong id="success-payment"></strong>
+
+            </div>
+
+            <div class="sm-receipt-field">
+
+                <span>Total Items</span>
+                <strong id="success-items"></strong>
+
+            </div>
+
+            <div class="sm-receipt-total">
+
+                <span>Total Amount</span>
+
+                <h3 id="success-total">₹0</h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
 
     <footer>
         <p>© 2026 SmartMob. All Rights Reserved.</p>
@@ -56,14 +126,72 @@
 
     <script>
 
-        const params = new URLSearchParams(
-            window.location.search
+    const params = new URLSearchParams(
+        window.location.search
+    );
+
+    const orderId = params.get("orderId");
+
+    let orders = [];
+
+    try {
+
+        const savedOrders = JSON.parse(
+            localStorage.getItem("orders")
         );
 
-        document.getElementById("order-id").textContent =
-            params.get("orderId") || "Not available";
+        orders = Array.isArray(savedOrders)
+            ? savedOrders
+            : [];
 
-    </script>
+    } catch (error) {
+
+        orders = [];
+
+    }
+
+    const order = orders.find(
+        item => item.orderId === orderId
+    );
+
+    document.getElementById("order-id").textContent =
+        orderId || "Not available";
+
+    if (order) {
+
+        document.getElementById("success-payment").textContent =
+            order.paymentMethod === "UPI"
+                ? "UPI (Demo)"
+                : order.paymentMethod || "Not available";
+
+        const totalItems = (order.products || []).reduce(
+            (sum, item) => sum + (Number(item.quantity) || 0),
+            0
+        );
+
+        document.getElementById("success-items").textContent =
+            totalItems;
+
+        document.getElementById("success-total").textContent =
+            "₹" + Number(order.total).toLocaleString("en-IN");
+
+    } else {
+
+        document.getElementById("confirmation-title").textContent =
+            "Order details unavailable";
+
+        document.getElementById("confirmation-message").textContent =
+            "Visit My Orders to check your saved orders.";
+
+        document.querySelector(".sm-confirmation-icon").hidden = true;
+
+        document.querySelector(".sm-confirmation-status").hidden = true;
+
+        document.querySelector(".sm-confirmation-receipt").hidden = true;
+
+    }
+
+</script>
 <script src="js/theme.js"></script>
 </body>
 </html>

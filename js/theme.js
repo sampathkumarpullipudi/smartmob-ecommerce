@@ -49,3 +49,271 @@ document.addEventListener("DOMContentLoaded", () => {
         updateButton(newTheme);
     });
 });
+/* =========================================
+   STEP 21 - UNIFIED SMARTMOB HEADER
+========================================= */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const header = document.querySelector("body > header");
+
+    if (!header) return;
+
+
+    // Preserve the redesigned homepage navigation
+
+    if (header.classList.contains("sm-header")) return;
+
+
+    const heading = header.querySelector(":scope > h2");
+
+    if (!heading) return;
+
+    const headingText = heading.textContent.trim().toUpperCase();
+
+    if (headingText !== "SMARTMOB" &&
+        headingText !== "SMARTMOB ADMIN") {
+        return;
+    }
+
+    const isAdmin = headingText.includes("ADMIN");
+
+
+    // Apply shared header design
+
+    header.classList.add("sm-shared-header");
+
+
+    // Create SmartMob logo
+
+    const logo = document.createElement("a");
+
+    logo.className = "sm-shared-logo";
+
+    logo.href = isAdmin ? "admin.html" : "index.html";
+
+    logo.setAttribute(
+        "aria-label",
+        isAdmin ? "SmartMob Admin Dashboard" : "SmartMob Home"
+    );
+
+    logo.innerHTML = `
+
+        <span class="sm-shared-logo-icon">
+
+            <span class="sm-shared-phone-icon"></span>
+
+        </span>
+
+        <span class="sm-shared-logo-text">
+            Smart<span>Mob</span>
+        </span>
+
+        ${isAdmin
+            ? '<span class="sm-shared-admin-label">Admin</span>'
+            : ""}
+
+    `;
+
+    heading.replaceWith(logo);
+
+
+    // Highlight the current navigation link
+
+    const currentPage =
+        window.location.pathname.split("/").pop() || "index.html";
+
+    header.querySelectorAll("nav > a").forEach(link => {
+
+        const href = link.getAttribute("href");
+
+        if (href === currentPage) {
+
+            link.classList.add("sm-current-link");
+
+            link.setAttribute("aria-current", "page");
+
+        }
+
+    });
+
+});
+
+/* =========================================
+   STEP 23 - SMARTMOB TOAST NOTIFICATIONS
+========================================= */
+
+function smToast(message, type = "success") {
+
+    const types = {
+        success: { title: "Success", icon: "✓" },
+        error: { title: "Error", icon: "×" },
+        warning: { title: "Warning", icon: "!" },
+        info: { title: "Information", icon: "i" }
+    };
+
+    const config = types[type] || types.info;
+
+    let container = document.getElementById("sm-toast-container");
+
+    if (!container) {
+
+        container = document.createElement("div");
+
+        container.id = "sm-toast-container";
+
+        document.body.appendChild(container);
+
+    }
+
+    const toast = document.createElement("div");
+
+    toast.className = "sm-global-toast " + type;
+
+    toast.innerHTML = `
+
+        <div class="sm-toast-icon"></div>
+
+        <div class="sm-toast-content" role="status">
+
+            <strong></strong>
+
+            <p></p>
+
+        </div>
+
+        <button type="button"
+                class="sm-toast-close"
+                aria-label="Dismiss notification">
+
+            ×
+
+        </button>
+
+    `;
+
+    container.appendChild(toast);
+
+    toast.querySelector(".sm-toast-icon").textContent =
+        config.icon;
+
+    requestAnimationFrame(() => {
+
+        toast.querySelector("strong").textContent = config.title;
+
+        toast.querySelector("p").textContent = message;
+
+    });
+
+    function removeToast() {
+
+        toast.classList.add("sm-toast-exit");
+
+        setTimeout(() => toast.remove(), 250);
+
+    }
+
+    const timer = setTimeout(removeToast, 4000);
+
+    toast.querySelector(".sm-toast-close")
+        .addEventListener("click", function () {
+
+            clearTimeout(timer);
+
+            removeToast();
+
+        });
+
+}
+
+
+/* =========================================
+   SMARTMOB CONFIRMATION MODAL
+========================================= */
+
+function smConfirm(
+    title,
+    message,
+    confirmText = "Confirm"
+) {
+
+    return new Promise(resolve => {
+
+        if (document.querySelector(".sm-confirm-dialog[open]")) {
+
+            resolve(false);
+
+            return;
+
+        }
+
+        const dialog = document.createElement("dialog");
+
+        dialog.className = "sm-confirm-dialog";
+
+        dialog.setAttribute("aria-labelledby", "sm-confirm-title");
+        dialog.setAttribute("aria-describedby", "sm-confirm-message");
+
+        dialog.innerHTML = `
+
+            <div class="sm-confirm-icon">!</div>
+
+            <h2 id="sm-confirm-title"></h2>
+
+            <p id="sm-confirm-message"></p>
+
+            <form method="dialog"
+                  class="sm-confirm-actions">
+
+                <button value="cancel"
+                        class="sm-confirm-cancel"
+                        autofocus>
+
+                    Cancel
+
+                </button>
+
+                <button value="confirm"
+                        class="sm-confirm-accept">
+
+                </button>
+
+            </form>
+
+        `;
+
+        dialog.querySelector("h2").textContent = title;
+
+        dialog.querySelector("p").textContent = message;
+
+        dialog.querySelector(".sm-confirm-accept").textContent =
+            confirmText;
+
+        document.body.appendChild(dialog);
+
+        dialog.addEventListener("close", function () {
+
+            const confirmed = dialog.returnValue === "confirm";
+
+            dialog.remove();
+
+            resolve(confirmed);
+
+        }, { once: true });
+
+
+        if (typeof dialog.showModal === "function") {
+
+            dialog.showModal();
+
+        } else {
+
+            dialog.remove();
+
+            resolve(window.confirm(message));
+
+        }
+
+    });
+
+}

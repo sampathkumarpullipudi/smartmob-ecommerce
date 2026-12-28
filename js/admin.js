@@ -94,14 +94,20 @@ function displaySpecificationFields(category, savedSpecs = {}) {
     const fields = specificationFields[category] || [];
 
     specificationInputs.innerHTML = fields.map(([key, label]) => `
-        <label for="spec-${key}">${label}</label>
 
-        <input
-            type="text"
-            id="spec-${key}"
-            data-spec-key="${key}"
-            placeholder="Enter ${label}"
-            value="${savedSpecs[key] || ""}">
+        <div class="sm-admin-field">
+
+            <label for="spec-${key}">${label}</label>
+
+            <input
+                type="text"
+                id="spec-${key}"
+                data-spec-key="${key}"
+                placeholder="Enter ${label}"
+                value="${escapeHTML(savedSpecs[key] || "")}">
+
+        </div>
+
     `).join("");
 
 }
@@ -193,7 +199,10 @@ function displayAdminProducts() {
 
                 <p>Brand: ${escapeHTML(product.brand)}</p>
 
-                <p>Price: ₹${product.price.toLocaleString("en-IN")}</p>
+                <p class="sm-admin-price">
+    ₹${product.price.toLocaleString("en-IN")}
+</p>
+<p>${escapeHTML(product.category || "Mobiles")}</p>
 
                 <button class="edit-btn" data-id="${product.id}">
                     Edit
@@ -243,6 +252,14 @@ productForm.addEventListener("submit", function(event) {
 
     const image =
         document.getElementById("mobile-image").value.trim();
+        const images = document
+    .getElementById("mobile-extra-images")
+    .value
+    .split(/\r?\n/)
+    .map(url => url.trim())
+    .filter(url => url && url !== image);
+
+const uniqueImages = [...new Set(images)];
 
     if (!name || !brand || !category || !image ||
         price <= 0 || oldPrice <= 0) {
@@ -286,7 +303,8 @@ productForm.addEventListener("submit", function(event) {
                     discount: oldPrice > price
                         ? Math.round((oldPrice - price) / oldPrice * 100) + "%"
                         : "0%",
-                    image
+                    image,
+images: uniqueImages
                 };
 
             }
@@ -295,7 +313,7 @@ productForm.addEventListener("submit", function(event) {
 
         });
 
-        alert("Product updated successfully!");
+       
 
     } else {
 
@@ -312,18 +330,25 @@ productForm.addEventListener("submit", function(event) {
             discount: oldPrice > price
                 ? Math.round((oldPrice - price) / oldPrice * 100) + "%"
                 : "0%",
-            image
+            image,
+images: uniqueImages
 
         };
 
         products.push(newProduct);
 
-        alert("New product added successfully!");
+        
 
     }
 
     // Save products
     saveProducts(products);
+    smToast(
+    editingId
+        ? "Product updated successfully!"
+        : "New product added successfully!",
+    "success"
+);
 
     // Reset form
     productForm.reset();
@@ -346,15 +371,23 @@ productForm.addEventListener("submit", function(event) {
 
 // Edit and delete products
 
-adminProductList.addEventListener("click", function(event) {
+adminProductList.addEventListener("click", async function(event) {
 
     const id = Number(event.target.dataset.id);
 
     if (event.target.classList.contains("delete-btn")) {
 
-        if (!confirm("Are you sure you want to delete this mobile?")) {
-            return;
-        }
+        const confirmed = await smConfirm(
+
+    "Delete Product?",
+
+    "Are you sure you want to delete this product? This action cannot be undone.",
+
+    "Delete Product"
+
+);
+
+if (!confirmed) return;
 
         let products = getProducts();
 
@@ -366,7 +399,7 @@ adminProductList.addEventListener("click", function(event) {
 
         displayAdminProducts();
 
-        alert("Product deleted successfully!");
+        smToast("Product deleted successfully!", "success");
 
     }
 
@@ -395,6 +428,10 @@ adminProductList.addEventListener("click", function(event) {
         document.getElementById("mobile-old-price").value = product.oldPrice;
 
         document.getElementById("mobile-image").value = product.image;
+        document.getElementById("mobile-extra-images").value =
+    Array.isArray(product.images)
+        ? product.images.join("\n")
+        : "";
 
         productForm.dataset.editingId = product.id;
 
@@ -404,7 +441,11 @@ adminProductList.addEventListener("click", function(event) {
 
         cancelButton.style.display = "inline-block";
 
-        window.scrollTo(0, 0);
+        document.getElementById("add-product-section")
+    .scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
 
     }
 
@@ -629,6 +670,17 @@ function updateSalesStatistics() {
     if (filteredOrders === null) {
         return;
     }
+    const filterMessage =
+    document.getElementById("sales-filter-message");
+
+if (filterMessage) {
+
+    filterMessage.textContent =
+        filteredOrders.length === 0
+            ? "No orders found for the selected period."
+            : "";
+
+}
 
     let revenue = 0;
     let pending = 0;
@@ -1015,17 +1067,7 @@ document.addEventListener("click", function(event) {
     
 
 });
-    if (targetId === "monthly-sales-content") {
-
-        button.textContent = shouldOpen
-            ? "Hide Monthly Sales ▲"
-            : "View Monthly Sales ▼";
-
-        if (shouldOpen) {
-            displayMonthlySales();
-        }
-
-    }
+    
 
 // Redraw chart when browser size changes
 window.addEventListener("resize", function() {
@@ -1146,3 +1188,695 @@ if (exportSalesButton) {
     });
 
 }
+// =========================================
+// ADMIN CUSTOM SALES PERIOD DROPDOWN
+// =========================================
+
+(function () {
+
+    const select =
+        document.getElementById("sales-period");
+
+    const button =
+        document.getElementById("sales-period-button");
+
+    const menu =
+        document.getElementById("sales-period-menu");
+
+    const selectedText =
+        document.getElementById("sales-period-selected");
+
+    const dropdown =
+        document.querySelector(".sm-sales-dropdown");
+
+    if (!select || !button || !menu ||
+        !selectedText || !dropdown) return;
+
+    // Close dropdown
+
+    function closeDropdown() {
+
+        menu.hidden = true;
+
+        button.setAttribute(
+            "aria-expanded", "false"
+        );
+
+    }
+
+    // Update selected text
+
+    function updateSelected() {
+
+        const option =
+            select.options[select.selectedIndex];
+
+        selectedText.textContent = option
+            ? option.textContent
+            : "All Time";
+
+    }
+
+    // Create dropdown options
+
+    function renderOptions() {
+
+        menu.innerHTML = "";
+
+        Array.from(select.options).forEach(option => {
+
+            const item =
+                document.createElement("button");
+
+            item.type = "button";
+
+            item.className = "sm-order-option";
+
+            const title =
+                document.createElement("span");
+
+            title.className = "sm-order-option-title";
+
+            title.textContent = option.textContent;
+
+            item.appendChild(title);
+
+            const isSelected =
+                select.value === option.value;
+
+            item.classList.toggle(
+                "is-selected", isSelected
+            );
+
+            item.setAttribute(
+                "aria-pressed", String(isSelected)
+            );
+
+            // When an option is selected
+
+            item.addEventListener("click", function () {
+
+                select.value = option.value;
+
+                select.dispatchEvent(
+                    new Event("change", {
+                        bubbles: true
+                    })
+                );
+
+                updateSelected();
+
+                closeDropdown();
+
+                button.focus();
+
+            });
+
+            menu.appendChild(item);
+
+        });
+
+    }
+
+    // Open and close dropdown
+
+    button.addEventListener("click", function () {
+
+        if (menu.hidden) {
+
+            renderOptions();
+
+            menu.hidden = false;
+
+            button.setAttribute(
+                "aria-expanded", "true"
+            );
+
+        } else {
+
+            closeDropdown();
+
+        }
+
+    });
+
+    // Close when clicking outside
+
+    document.addEventListener("click", function (event) {
+
+        if (!dropdown.contains(event.target)) {
+
+            closeDropdown();
+
+        }
+
+    });
+
+    // Close with Escape key
+
+    dropdown.addEventListener("keydown", function (event) {
+
+        if (event.key === "Escape") {
+
+            closeDropdown();
+
+            button.focus();
+
+        }
+
+    });
+
+    // Synchronize selected period
+
+    select.addEventListener("change", updateSelected);
+
+    // Initial display
+
+    updateSelected();
+
+    renderOptions();
+
+})();
+// =========================================
+// RESET SALES DATE FILTER
+// =========================================
+
+const resetDateButton =
+    document.getElementById("reset-date-filter");
+
+if (resetDateButton) {
+
+    resetDateButton.addEventListener("click", function () {
+
+        // Clear date inputs
+
+        document.getElementById("sales-from-date").value = "";
+
+        document.getElementById("sales-to-date").value = "";
+
+        // Return to All Time
+
+        const periodSelect =
+            document.getElementById("sales-period");
+
+        periodSelect.value = "all";
+
+        // Update custom dropdown and statistics
+
+        periodSelect.dispatchEvent(
+            new Event("change", {
+                bubbles: true
+            })
+        );
+
+    });
+
+}
+// =========================================
+// SMARTMOB PREMIUM DATE PICKER
+// =========================================
+
+(function () {
+
+    function createDatePicker(inputId) {
+
+        const input = document.getElementById(inputId);
+
+        if (!input) return;
+
+        let currentMonth = new Date();
+
+        // Calendar Wrapper
+
+        const wrapper = document.createElement("div");
+
+        wrapper.className = "sm-date-picker";
+
+        input.parentNode.insertBefore(wrapper, input);
+
+        wrapper.appendChild(input);
+
+        // Calendar Toggle Button
+
+        const trigger = document.createElement("button");
+
+        trigger.type = "button";
+
+        trigger.className = "sm-date-trigger";
+
+        trigger.id = inputId + "-trigger";
+
+        trigger.setAttribute("aria-expanded", "false");
+
+        trigger.setAttribute(
+            "aria-controls", inputId + "-calendar"
+        );
+
+        const label = document.querySelector(
+            `label[for="${inputId}"]`
+        );
+
+        if (label) {
+            label.htmlFor = trigger.id;
+        }
+
+        trigger.innerHTML = `
+
+            <span class="sm-date-label">
+                dd-mm-yyyy
+            </span>
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 aria-hidden="true">
+
+                <rect x="3" y="5"
+                      width="18" height="16"
+                      rx="3"></rect>
+
+                <path d="M16 3v4M8 3v4M3 10h18"></path>
+
+            </svg>
+
+        `;
+
+        wrapper.appendChild(trigger);
+
+        // Calendar Popup
+
+        const calendar = document.createElement("div");
+
+        calendar.className = "sm-calendar";
+
+        calendar.id = inputId + "-calendar";
+
+        calendar.hidden = true;
+
+        calendar.innerHTML = `
+
+            <div class="sm-calendar-header">
+
+                <button type="button"
+                        class="sm-calendar-prev"
+                        aria-label="Previous month">
+
+                    ‹
+
+                </button>
+
+                <span class="sm-calendar-month"></span>
+
+                <button type="button"
+                        class="sm-calendar-next"
+                        aria-label="Next month">
+
+                    ›
+
+                </button>
+
+            </div>
+
+            <div class="sm-calendar-weekdays">
+
+                <span>Su</span>
+                <span>Mo</span>
+                <span>Tu</span>
+                <span>We</span>
+                <span>Th</span>
+                <span>Fr</span>
+                <span>Sa</span>
+
+            </div>
+
+            <div class="sm-calendar-days"></div>
+
+            <div class="sm-calendar-footer">
+
+                <button type="button"
+                        class="sm-calendar-clear">
+
+                    Clear
+
+                </button>
+
+                <button type="button"
+                        class="sm-calendar-today">
+
+                    Today
+
+                </button>
+
+            </div>
+
+        `;
+
+        wrapper.appendChild(calendar);
+
+        // Hide Original Date Input
+
+        input.hidden = true;
+
+        const dateLabel =
+            trigger.querySelector(".sm-date-label");
+
+        const monthLabel =
+            calendar.querySelector(".sm-calendar-month");
+
+        const daysContainer =
+            calendar.querySelector(".sm-calendar-days");
+
+        // Format Date For Original Input
+
+        function formatValue(date) {
+
+            const year = date.getFullYear();
+
+            const month = String(
+                date.getMonth() + 1
+            ).padStart(2, "0");
+
+            const day = String(
+                date.getDate()
+            ).padStart(2, "0");
+
+            return `${year}-${month}-${day}`;
+
+        }
+
+        // Update Visible Date
+
+        function updateLabel() {
+
+            if (input.value) {
+
+                const [year, month, day] =
+                    input.value.split("-");
+
+                dateLabel.textContent =
+                    `${day}-${month}-${year}`;
+
+            } else {
+
+                dateLabel.textContent = "dd-mm-yyyy";
+
+            }
+
+        }
+
+        // Close Calendar
+
+        function closeCalendar() {
+
+            calendar.hidden = true;
+
+            trigger.setAttribute(
+                "aria-expanded", "false"
+            );
+
+        }
+
+        // Select Date
+
+        function selectDate(value) {
+
+            input.value = value;
+
+            input.dispatchEvent(
+                new Event("change", {
+                    bubbles: true
+                })
+            );
+
+            updateLabel();
+
+            closeCalendar();
+
+            trigger.focus();
+
+        }
+
+        // Render Calendar
+
+        function renderCalendar() {
+
+            const year = currentMonth.getFullYear();
+
+            const month = currentMonth.getMonth();
+
+            monthLabel.textContent =
+                currentMonth.toLocaleDateString("en-GB", {
+                    month: "long",
+                    year: "numeric"
+                });
+
+            daysContainer.innerHTML = "";
+
+            const firstDay =
+                new Date(year, month, 1).getDay();
+
+            const todayValue = formatValue(new Date());
+
+            // Generate six calendar rows
+
+            for (let index = 0; index < 42; index++) {
+
+                const date = new Date(
+                    year,
+                    month,
+                    index - firstDay + 1
+                );
+
+                const value = formatValue(date);
+
+                const dayButton =
+                    document.createElement("button");
+
+                dayButton.type = "button";
+
+                dayButton.className = "sm-calendar-day";
+
+                dayButton.textContent = date.getDate();
+
+                dayButton.setAttribute("aria-label",
+                    date.toLocaleDateString("en-GB", {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric"
+                    })
+                );
+
+                // Previous / Next Month Dates
+
+                if (date.getMonth() !== month) {
+
+                    dayButton.classList.add("outside-month");
+
+                }
+
+                // Highlight Today
+
+                if (value === todayValue) {
+
+                    dayButton.classList.add("is-today");
+
+                }
+
+                // Highlight Selected Date
+
+                const isSelected = value === input.value;
+
+                dayButton.classList.toggle(
+                    "is-selected", isSelected
+                );
+
+                dayButton.setAttribute(
+                    "aria-pressed", String(isSelected)
+                );
+
+                dayButton.addEventListener("click", function () {
+
+                    selectDate(value);
+
+                });
+
+                daysContainer.appendChild(dayButton);
+
+            }
+
+        }
+
+        // Keep Popup Within Screen
+
+        function positionCalendar() {
+
+            calendar.style.left = "0px";
+
+            const rect = calendar.getBoundingClientRect();
+
+            const viewport = document.documentElement.clientWidth;
+
+            if (rect.right > viewport - 12) {
+
+                calendar.style.left =
+                    `${viewport - 12 - rect.right}px`;
+
+            }
+
+        }
+
+        // Open Calendar
+
+        trigger.addEventListener("click", function () {
+
+            if (!calendar.hidden) {
+
+                closeCalendar();
+
+                return;
+
+            }
+
+            if (input.value) {
+
+                currentMonth =
+                    new Date(input.value + "T00:00:00");
+
+            } else {
+
+                currentMonth = new Date();
+
+            }
+
+            renderCalendar();
+
+            calendar.hidden = false;
+
+            trigger.setAttribute(
+                "aria-expanded", "true"
+            );
+
+            positionCalendar();
+
+        });
+
+        // Previous Month
+
+        calendar.querySelector(".sm-calendar-prev")
+            .addEventListener("click", function () {
+
+                currentMonth = new Date(
+                    currentMonth.getFullYear(),
+                    currentMonth.getMonth() - 1,
+                    1
+                );
+
+                renderCalendar();
+
+            });
+
+        // Next Month
+
+        calendar.querySelector(".sm-calendar-next")
+            .addEventListener("click", function () {
+
+                currentMonth = new Date(
+                    currentMonth.getFullYear(),
+                    currentMonth.getMonth() + 1,
+                    1
+                );
+
+                renderCalendar();
+
+            });
+
+        // Clear Date
+
+        calendar.querySelector(".sm-calendar-clear")
+            .addEventListener("click", function () {
+
+                selectDate("");
+
+            });
+
+        // Select Today
+
+        calendar.querySelector(".sm-calendar-today")
+            .addEventListener("click", function () {
+
+                selectDate(formatValue(new Date()));
+
+            });
+
+        // Close When Clicking Outside
+
+        document.addEventListener("click", function (event) {
+
+            if (!wrapper.contains(event.target)) {
+
+                closeCalendar();
+
+            }
+
+        });
+
+        // Escape Key
+
+        wrapper.addEventListener("keydown", function (event) {
+
+            if (event.key === "Escape") {
+
+                closeCalendar();
+
+                trigger.focus();
+
+            }
+
+        });
+
+        // Synchronize Original Input
+
+        input.addEventListener("change", updateLabel);
+
+        // Synchronize Reset Filter Button
+
+        document.getElementById("reset-date-filter")
+            ?.addEventListener("click", function () {
+
+                updateLabel();
+
+                closeCalendar();
+
+            });
+
+        // Close Calendar When Period Changes
+
+        document.getElementById("sales-period")
+            ?.addEventListener("change", function () {
+
+                updateLabel();
+
+                closeCalendar();
+
+            });
+
+        window.addEventListener("resize", function () {
+
+            if (!calendar.hidden) {
+                positionCalendar();
+            }
+
+        });
+
+        updateLabel();
+
+    }
+
+    // Create Both Calendars
+
+    createDatePicker("sales-from-date");
+
+    createDatePicker("sales-to-date");
+
+})();

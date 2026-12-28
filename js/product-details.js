@@ -210,81 +210,205 @@ function displayProductDetails() {
 
         return;
     }
+    const currentPrice = Number(product.price) || 0;
+
+const originalPrice = Number(product.oldPrice) || 0;
+
+const discountPercent = originalPrice > currentPrice
+    ? Math.round(
+        ((originalPrice - currentPrice) / originalPrice) * 100
+    )
+    : 0;
 
     productDetails.innerHTML = `
 
-        <div class="details-container">
+        <!-- PRODUCT BREADCRUMB -->
 
-            <div class="details-image">
+<div class="sm-details-breadcrumb">
 
-                <img
-                    src="${escapeHTML(product.image)}"
-                    alt="${escapeHTML(product.name)}"
-                >
+    <a href="index.html">
+        Home
+    </a>
 
-            </div>
+    <span>›</span>
 
-            <div class="details-info">
+    <a href="products.html">
+        Products
+    </a>
 
-                <p class="details-brand">
-                    ${escapeHTML(product.brand)}
-                </p>
+    <span>›</span>
 
-                <h1>${escapeHTML(product.name)}</h1>
+    <span class="sm-current-product">
+        ${escapeHTML(product.name)}
+    </span>
 
-                <div class="details-rating">
+</div>
 
-                    <span id="average-rating">
-                        No ratings yet
-                    </span>
 
-                    <span id="review-count"></span>
+<!-- PREMIUM PRODUCT DETAILS -->
 
-                </div>
+<div class="details-container">
 
-                <h2 class="details-price">
-                    ₹${Number(product.price || 0).toLocaleString("en-IN")}
-                </h2>
+    <!-- Product Image -->
 
-                <p class="details-old-price">
-                    ₹${Number(product.oldPrice || 0).toLocaleString("en-IN")}
-                </p>
+    <div class="details-image">
 
-                <p class="details-discount">
-                    ${escapeHTML(product.discount || "0%")} OFF
-                </p>
+        <!-- Wishlist Button -->
 
-                <p class="details-description">
-                    Explore the ${escapeHTML(product.name)} from
-                    ${escapeHTML(product.brand)}.
-                    Discover its features and enjoy shopping with SmartMob.
-                </p>
+        <button type="button"
+                id="details-wishlist-btn"
+                class="sm-details-wishlist"
+                aria-label="Add to wishlist"
+                aria-pressed="false"
+                title="Add to wishlist">
 
-                <p class="stock-status">
-                    In Stock
-                </p>
+            ♡
 
-                <div class="details-buttons">
+        </button>
 
-                    <button
-                        class="details-cart-btn"
-                        id="details-add-cart"
-                    >
-                        Add to Cart
-                    </button>
+        <img
+            src="${escapeHTML(product.image)}"
+            alt="${escapeHTML(product.name)}">
 
-                    <button
-                        class="buy-now-btn"
-                        id="buy-now"
-                    >
-                        Buy Now
-                    </button>
+    </div>
 
-                </div>
 
-            </div>
+    <!-- Product Information -->
+
+    <div class="details-info">
+
+        <!-- Brand -->
+
+        <p class="details-brand">
+
+            ${escapeHTML(product.brand)}
+
+        </p>
+
+
+        <!-- Product Name -->
+
+        <h1>
+
+            ${escapeHTML(product.name)}
+
+        </h1>
+
+
+        <!-- Customer Rating -->
+
+        <div class="details-rating">
+
+            <span id="average-rating">
+
+                No ratings yet
+
+            </span>
+
+            <span id="review-count"></span>
 
         </div>
+
+
+        <!-- Price Section -->
+
+        <div class="sm-details-pricing">
+
+            <h2 class="details-price">
+
+                ₹${currentPrice.toLocaleString("en-IN")}
+
+            </h2>
+
+            ${originalPrice > currentPrice ? `
+
+                <div class="sm-details-price-row">
+
+                    <p class="details-old-price">
+
+                        ₹${originalPrice.toLocaleString("en-IN")}
+
+                    </p>
+
+                    <span class="details-discount">
+
+                        ${discountPercent}% OFF
+
+                    </span>
+
+                </div>
+
+            ` : ""}
+
+        </div>
+
+
+        <!-- Availability -->
+
+        <p class="stock-status">
+
+            ● Available to order
+
+        </p>
+
+
+        <!-- Product Description -->
+
+        <p class="details-description">
+
+            Explore the ${escapeHTML(product.name)}
+            from ${escapeHTML(product.brand)}.
+
+            Discover its features and enjoy
+            shopping with SmartMob.
+
+        </p>
+
+
+        <!-- Product Action Buttons -->
+
+        <div class="details-buttons">
+
+            <button type="button"
+                    class="details-cart-btn"
+                    id="details-add-cart">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <path d="M2 3h3l3 13h12l2-10H6"/>
+
+                    <circle cx="9" cy="21" r="1"/>
+
+                    <circle cx="19" cy="21" r="1"/>
+
+                </svg>
+
+                Add to Cart
+
+            </button>
+
+
+            <button type="button"
+                    class="buy-now-btn"
+                    id="buy-now">
+
+                Buy Now
+
+                <span aria-hidden="true">→</span>
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
 
         ${displaySpecifications(product)}
 
@@ -383,19 +507,38 @@ function displayProductDetails() {
     // ======================================
 
     document.getElementById("details-add-cart")
-        .addEventListener("click", function() {
+    .addEventListener("click", function() {
 
-            addProductToCart();
+        addProductToCart();
 
-            if (typeof animateProductToCart === "function") {
-                animateProductToCart(product.image);
-            }
+        // Create or update the floating cart first
 
-            if (typeof updateMiniCartIcon === "function") {
-                updateMiniCartIcon();
-            }
+        if (typeof updateMiniCartIcon === "function") {
 
-        });
+            updateMiniCartIcon();
+
+        }
+
+        // Get the currently displayed product image
+
+        const productImage =
+            document.querySelector(".details-image img");
+
+        // Fly the product image towards the cart
+
+        if (
+            typeof animateProductToCart === "function" &&
+            productImage
+        ) {
+
+            animateProductToCart(
+                productImage.currentSrc || productImage.src,
+                productImage
+            );
+
+        }
+
+    });
 
 
     // ======================================
@@ -706,3 +849,328 @@ if (productDetails) {
     }
 
 }
+/* ==========================================
+   PRODUCT DETAILS - WISHLIST FUNCTIONALITY
+========================================== */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const wishlistButton =
+        document.getElementById("details-wishlist-btn");
+
+    if (!wishlistButton || !product) return;
+
+
+    function updateDetailsWishlist() {
+
+        const wishlist = getSmartMobWishlist();
+
+        const isWishlisted = wishlist.some(
+            item =>
+                Number(item.id) === Number(product.id)
+        );
+
+        wishlistButton.textContent =
+            isWishlisted ? "♥" : "♡";
+
+        wishlistButton.classList.toggle(
+            "active",
+            isWishlisted
+        );
+
+        wishlistButton.setAttribute(
+            "aria-pressed",
+            String(isWishlisted)
+        );
+
+        wishlistButton.setAttribute(
+            "aria-label",
+            isWishlisted
+                ? "Remove from wishlist"
+                : "Add to wishlist"
+        );
+
+        wishlistButton.title =
+            isWishlisted
+                ? "Remove from wishlist"
+                : "Add to wishlist";
+
+    }
+
+
+    wishlistButton.addEventListener("click", function () {
+
+        let wishlist = getSmartMobWishlist();
+
+        const isWishlisted = wishlist.some(
+            item =>
+                Number(item.id) === Number(product.id)
+        );
+
+        if (isWishlisted) {
+
+            wishlist = wishlist.filter(
+                item =>
+                    Number(item.id) !== Number(product.id)
+            );
+
+        } else {
+
+            wishlist.push(product);
+
+        }
+
+        saveSmartMobWishlist(wishlist);
+
+        updateDetailsWishlist();
+
+    });
+
+
+    updateDetailsWishlist();
+
+    window.addEventListener(
+        "storage",
+        updateDetailsWishlist
+    );
+
+});
+
+/* =========================================
+   STEP 24 - PRODUCT IMAGE GALLERY
+========================================= */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    if (!product) return;
+
+    const imagePanel = document.querySelector(".details-image");
+
+    if (!imagePanel) return;
+
+    const mainImage = imagePanel.querySelector("img");
+
+    if (!mainImage) return;
+
+
+    // Get all available product images
+
+    const galleryImages = [...new Set([
+
+        product.image,
+
+        ...(Array.isArray(product.images)
+            ? product.images
+            : [])
+
+    ].filter(url => typeof url === "string" && url.trim()))];
+
+    if (galleryImages.length === 0) return;
+
+    let currentImageIndex = 0;
+
+
+    // Create gallery wrapper
+
+    const gallery = document.createElement("div");
+
+    gallery.className = "sm-product-gallery";
+
+    imagePanel.before(gallery);
+
+    gallery.appendChild(imagePanel);
+
+
+    // Create thumbnail section
+
+    const thumbnails = document.createElement("div");
+
+    thumbnails.className = "sm-gallery-thumbnails";
+
+
+    function selectGalleryImage(index) {
+
+        currentImageIndex = index;
+
+        mainImage.src = galleryImages[index];
+
+        thumbnails.querySelectorAll("button")
+            .forEach((button, buttonIndex) => {
+
+                const selected = buttonIndex === index;
+
+                button.classList.toggle("active", selected);
+
+                button.setAttribute(
+                    "aria-pressed",
+                    String(selected)
+                );
+
+            });
+
+    }
+
+
+    // Display thumbnails only when there are multiple images
+
+    if (galleryImages.length > 1) {
+
+        galleryImages.forEach((url, index) => {
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+
+            button.className = "sm-gallery-thumbnail";
+
+            button.setAttribute(
+                "aria-label",
+                "View product image " + (index + 1)
+            );
+
+            const image = document.createElement("img");
+
+            image.src = url;
+
+            image.alt = product.name + " image " + (index + 1);
+
+            image.loading = "lazy";
+
+            button.appendChild(image);
+
+            button.addEventListener("click", function () {
+
+                selectGalleryImage(index);
+
+            });
+
+            thumbnails.appendChild(button);
+
+        });
+
+        gallery.appendChild(thumbnails);
+
+    }
+
+
+    // Enlarge image button
+
+    const enlargeButton = document.createElement("button");
+
+    enlargeButton.type = "button";
+
+    enlargeButton.className = "sm-enlarge-image";
+
+    enlargeButton.textContent = "＋ View Image";
+
+    gallery.appendChild(enlargeButton);
+
+
+    // Full-size image viewer
+
+    function openImageViewer() {
+
+        const dialog = document.createElement("dialog");
+
+        dialog.className = "sm-image-viewer";
+
+        dialog.setAttribute("aria-label", product.name + " image viewer");
+
+        dialog.innerHTML = `
+
+            <div class="sm-image-viewer-header">
+
+                <span class="sm-image-viewer-title"></span>
+
+                <button type="button"
+                        class="sm-image-viewer-close"
+                        aria-label="Close image viewer">
+
+                    ×
+
+                </button>
+
+            </div>
+
+            <div class="sm-image-viewer-content">
+
+                <img alt="Enlarged product image">
+
+            </div>
+
+            <div class="sm-image-viewer-actions">
+
+                <button type="button" class="sm-zoom-toggle">
+
+                    Zoom In +
+
+                </button>
+
+            </div>
+
+        `;
+
+        const viewerImage = dialog.querySelector("img");
+
+        const viewerContent =
+            dialog.querySelector(".sm-image-viewer-content");
+
+        const zoomButton =
+            dialog.querySelector(".sm-zoom-toggle");
+
+        dialog.querySelector(".sm-image-viewer-title")
+            .textContent = product.name;
+
+        viewerImage.src = galleryImages[currentImageIndex];
+
+        viewerImage.alt = product.name;
+
+
+        // Zoom in and out
+
+        zoomButton.addEventListener("click", function () {
+
+            const zoomed =
+                viewerContent.classList.toggle("zoomed");
+
+            zoomButton.textContent = zoomed
+                ? "Zoom Out −"
+                : "Zoom In +";
+
+            viewerContent.scrollTop = 0;
+            viewerContent.scrollLeft = 0;
+
+        });
+
+
+        // Close image viewer
+
+        dialog.querySelector(".sm-image-viewer-close")
+            .addEventListener("click", function () {
+
+                dialog.close();
+
+            });
+
+        dialog.addEventListener("close", function () {
+
+            dialog.remove();
+
+            enlargeButton.focus();
+
+        }, { once: true });
+
+        document.body.appendChild(dialog);
+
+        dialog.showModal();
+
+    }
+
+
+    mainImage.addEventListener("click", openImageViewer);
+
+    enlargeButton.addEventListener("click", openImageViewer);
+
+    selectGalleryImage(0);
+
+});

@@ -276,87 +276,283 @@ if (brandFilter) {
     });
 }
 
-// ==========================================
-// STEP 5: DISPLAY PRODUCTS
-// ==========================================
+/* ==========================================
+   SMARTMOB - PREMIUM PRODUCT CARDS
+========================================== */
 
 function displayProducts(products) {
 
     if (!productList) return;
 
+
+    // No Products Found
+
     if (products.length === 0) {
+
         productList.innerHTML = `
-    <div class="no-products-message">
-        <div class="no-products-icon">🛍️</div>
-<h3>No Products Found!</h3>
-<p>Sorry, we couldn't find any products matching your search.</p>
-<p>Try changing your search or filters.</p>
-    </div>
-`;
+            <div class="no-products-message">
+
+                <div class="no-products-icon">
+                    🛍️
+                </div>
+
+                <h3>No Products Found!</h3>
+
+                <p>
+                    Try changing your search or filters.
+                </p>
+
+            </div>
+        `;
+
         return;
+
     }
 
-    productList.innerHTML = products.map(mobile => `
 
-        <div class="product-card">
+    // Protect Product Text and Attributes
 
-            <!-- Wishlist Heart Icon -->
+    function escapeHTML(value) {
 
-            <button class="wishlist-btn wishlist-icon"
-                    data-id="${mobile.id}">
-                ♡
-            </button>
+        return String(value ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
 
-            <!-- Product Image and Name -->
-
-            <a href="product-details.html?id=${mobile.id}"
-               class="product-details-link">
-
-                <img src="${mobile.image}" alt="${mobile.name}">
-
-                <h3>${mobile.name}</h3>
-
-            </a>
-
-            <!-- Product Price -->
-
-            <p class="price">
-                ₹${mobile.price.toLocaleString("en-IN")}
-            </p>
-
-            <p class="old-price">
-                ₹${mobile.oldPrice.toLocaleString("en-IN")}
-            </p>
-
-            <p class="discount">
-                ${mobile.discount} OFF
-            </p>
-
-            <!-- Add to Cart -->
-
-            <button class="add-cart" data-id="${mobile.id}">
-                Add to Cart
-            </button>
-
-        </div>
-
-    `).join("");
+    }
 
 
-    // Display filled heart for wishlist products
+    // Get Existing Wishlist
 
     const wishlist = getSmartMobWishlist();
 
-    productList.querySelectorAll(".wishlist-btn").forEach(button => {
 
-        const id = Number(button.dataset.id);
+    // Generate Product Cards
 
-        if (wishlist.some(item => item.id === id)) {
-            button.innerHTML = "♥";
-            button.classList.add("active");
+    productList.innerHTML = products.map(mobile => {
+
+        const price = Number(mobile.price) || 0;
+
+        const oldPrice = Number(mobile.oldPrice) || 0;
+
+        const discount = oldPrice > price
+            ? Math.round(
+                ((oldPrice - price) / oldPrice) * 100
+            )
+            : 0;
+
+
+        // Check Wishlist Status
+
+        const isWishlisted = wishlist.some(
+            item => Number(item.id) === Number(mobile.id)
+        );
+
+
+        // Get Actual Customer Reviews
+
+        let reviews = [];
+
+        try {
+
+            reviews = JSON.parse(
+                localStorage.getItem(
+                    "reviews_" + mobile.id
+                )
+            ) || [];
+
+        } catch (error) {
+
+            reviews = [];
+
         }
 
-    });
+        if (!Array.isArray(reviews)) {
+
+            reviews = [];
+
+        }
+
+        const ratings = reviews
+            .map(review => Number(review.rating))
+            .filter(rating =>
+                Number.isFinite(rating) &&
+                rating >= 1 &&
+                rating <= 5
+            );
+
+        const averageRating = ratings.length
+            ? (
+                ratings.reduce(
+                    (sum, rating) => sum + rating,
+                    0
+                ) / ratings.length
+            ).toFixed(1)
+            : null;
+
+
+        return `
+
+            <div class="product-card sm-product-card">
+
+
+                <!-- Discount Badge -->
+
+                ${discount > 0 ? `
+
+                    <span class="sm-card-discount">
+
+                        ${discount}% OFF
+
+                    </span>
+
+                ` : ""}
+
+
+                <!-- Wishlist Button -->
+
+                <button
+                    type="button"
+                    class="wishlist-btn wishlist-icon
+                    ${isWishlisted ? "active" : ""}"
+
+                    data-id="${escapeHTML(mobile.id)}"
+
+                    aria-label="Toggle wishlist for
+                    ${escapeHTML(mobile.name)}"
+
+                    aria-pressed="${isWishlisted}">
+
+                    ${isWishlisted ? "♥" : "♡"}
+
+                </button>
+
+
+                <!-- Product Details Link -->
+
+                <a href="product-details.html?id=${encodeURIComponent(mobile.id)}"
+                   class="product-details-link">
+
+
+                    <!-- Product Image -->
+
+                    <div class="sm-card-image">
+
+                        <img
+                            src="${escapeHTML(mobile.image)}"
+                            alt="${escapeHTML(mobile.name)}"
+                            loading="lazy">
+
+                    </div>
+
+
+                    <!-- Brand Name -->
+
+                    <span class="sm-card-brand">
+
+                        ${escapeHTML(mobile.brand || "")}
+
+                    </span>
+
+
+                    <!-- Product Name -->
+
+                    <h3>
+
+                        ${escapeHTML(mobile.name)}
+
+                    </h3>
+
+                </a>
+
+
+                <!-- Customer Rating -->
+
+                <div class="sm-card-rating">
+
+                    ${averageRating !== null ? `
+
+                        <span class="sm-rating-star">
+                            ★
+                        </span>
+
+                        <span class="sm-rating-value">
+                            ${averageRating}
+                        </span>
+
+                        <span class="sm-review-count">
+                            (${ratings.length})
+                        </span>
+
+                    ` : `
+
+                        <span class="sm-review-count">
+
+                            No reviews yet
+
+                        </span>
+
+                    `}
+
+                </div>
+
+
+                <!-- Product Prices -->
+
+                <div class="sm-card-prices">
+
+                    <p class="price">
+
+                        ₹${price.toLocaleString("en-IN")}
+
+                    </p>
+
+                    ${oldPrice > price ? `
+
+                        <p class="old-price">
+
+                            ₹${oldPrice.toLocaleString("en-IN")}
+
+                        </p>
+
+                    ` : ""}
+
+                </div>
+
+
+                <!-- Add to Cart Button -->
+
+                <button type="button"
+                        class="add-cart"
+                        data-id="${escapeHTML(mobile.id)}">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <path d="M2 3h3l3 13h12l2-10H6"/>
+
+                        <circle cx="9" cy="21" r="1"/>
+
+                        <circle cx="19" cy="21" r="1"/>
+
+                    </svg>
+
+                    <span>Add to Cart</span>
+
+                </button>
+
+            </div>
+
+        `;
+
+    }).join("");
 
 }
 
@@ -818,6 +1014,10 @@ if (productList) {
     button.classList.add("active");
 
 }
+button.setAttribute(
+    "aria-pressed",
+    String(button.classList.contains("active"))
+);
 
 // Play heart animation
 button.classList.remove("heart-pop");
@@ -1188,3 +1388,311 @@ html[data-theme="dark"] .smartmob-dropdown-menu::-webkit-scrollbar-thumb:hover {
     });
 
 })();
+
+/* ==========================================
+   SMARTMOB - PREMIUM HEADER FUNCTIONALITY
+========================================== */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const headerSearchForm =
+        document.getElementById("header-search-form");
+
+    const headerSearchInput =
+        document.getElementById("header-search-input");
+
+    const existingSearchInput =
+        document.getElementById("search");
+
+    const headerCartCount =
+        document.getElementById("header-cart-count");
+
+    const headerCartLink =
+        document.getElementById("header-cart-link");
+
+
+    // HEADER SEARCH FUNCTIONALITY
+
+    if (
+        headerSearchForm &&
+        headerSearchInput &&
+        existingSearchInput
+    ) {
+
+        headerSearchForm.addEventListener(
+            "submit",
+            function (event) {
+
+                event.preventDefault();
+
+                existingSearchInput.value =
+                    headerSearchInput.value.trim();
+
+                existingSearchInput.dispatchEvent(
+                    new Event("input", {
+                        bubbles: true
+                    })
+                );
+
+                const productsSection =
+                    document.querySelector(".products");
+
+                if (productsSection) {
+
+                    const reduceMotion =
+                        window.matchMedia(
+                            "(prefers-reduced-motion: reduce)"
+                        ).matches;
+
+                    productsSection.scrollIntoView({
+                        behavior: reduceMotion
+                            ? "auto"
+                            : "smooth",
+                        block: "start"
+                    });
+
+                }
+
+            }
+        );
+
+        // Synchronize the existing search with header search
+
+        existingSearchInput.addEventListener(
+            "input",
+            function () {
+
+                headerSearchInput.value =
+                    existingSearchInput.value;
+
+            }
+        );
+
+        const clearSearchButton =
+            document.getElementById("clear-search-input");
+
+        if (clearSearchButton) {
+
+            clearSearchButton.addEventListener(
+                "click",
+                function () {
+
+                    headerSearchInput.value = "";
+
+                }
+            );
+
+        }
+
+    }
+
+
+    // UPDATE HEADER CART COUNT
+
+    function updateHeaderCartCount() {
+
+        if (!headerCartCount) return;
+
+        if (typeof getSmartMobCart !== "function") return;
+
+        const cart = getSmartMobCart();
+
+        const totalItems = cart.reduce(
+            (total, item) =>
+                total + (Number(item.quantity) || 1),
+            0
+        );
+
+        headerCartCount.textContent = totalItems;
+
+        if (headerCartLink) {
+
+            headerCartLink.setAttribute(
+                "aria-label",
+                "Shopping cart, " + totalItems + " items"
+            );
+
+        }
+
+    }
+
+    updateHeaderCartCount();
+
+    window.addEventListener(
+        "smartmob-cart-updated",
+        updateHeaderCartCount
+    );
+
+    window.addEventListener(
+        "storage",
+        updateHeaderCartCount
+    );
+
+    window.addEventListener(
+        "pageshow",
+        updateHeaderCartCount
+    );
+
+
+    // DISPLAY LOGIN OR LOGOUT
+
+    const loginLink =
+        document.getElementById("header-login");
+
+    const logoutLink =
+        document.getElementById("dropdown-logout");
+
+    let headerUser = null;
+
+    try {
+
+        headerUser = JSON.parse(
+            localStorage.getItem("loggedInUser")
+        );
+
+    } catch (error) {
+
+        headerUser = null;
+
+    }
+
+    if (loginLink) {
+        loginLink.hidden = Boolean(headerUser);
+    }
+
+    if (logoutLink && loginLink) {
+        logoutLink.hidden = !headerUser;
+    }
+
+});
+
+/* ==========================================
+   SMARTMOB - PREMIUM FILTER FUNCTIONALITY
+========================================== */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const filterPanel =
+        document.getElementById("home-filter-panel");
+
+    const filterToggle =
+        document.getElementById("home-filter-toggle");
+
+    const filterToggleText =
+        document.getElementById("filter-toggle-text");
+
+    const productCount =
+        document.getElementById("home-product-count");
+
+    const productContainer =
+        document.getElementById("product-list");
+
+    const headerSearch =
+        document.getElementById("header-search-input");
+
+    const hiddenSearch =
+        document.getElementById("search");
+
+    const clearFilters =
+        document.getElementById("clear-search");
+
+
+    // Run only on the homepage
+
+    if (!filterPanel || !filterToggle) return;
+
+
+    // ENABLE MOBILE FILTER PANEL
+
+    document.body.classList.add("sm-filters-ready");
+
+    filterToggle.addEventListener("click", function () {
+
+        const isOpen =
+            filterPanel.classList.toggle("sm-filters-open");
+
+        filterToggle.setAttribute(
+            "aria-expanded",
+            String(isOpen)
+        );
+
+        if (filterToggleText) {
+
+            filterToggleText.textContent =
+                isOpen ? "Hide Filters" : "Show Filters";
+
+        }
+
+    });
+
+
+    // LIVE PRODUCT SEARCH
+
+    if (headerSearch && hiddenSearch) {
+
+        headerSearch.addEventListener("input", function () {
+
+            hiddenSearch.value = headerSearch.value;
+
+            hiddenSearch.dispatchEvent(
+                new Event("input", {
+                    bubbles: true
+                })
+            );
+
+        });
+
+    }
+
+
+    // CLEAR HEADER SEARCH WHEN FILTERS ARE RESET
+
+    if (clearFilters && headerSearch) {
+
+        clearFilters.addEventListener("click", function () {
+
+            headerSearch.value = "";
+
+        });
+
+    }
+
+
+    // UPDATE PRODUCT RESULTS COUNT
+
+    function updateProductCount() {
+
+        if (!productContainer || !productCount) return;
+
+        const count =
+            productContainer.querySelectorAll(
+                ".product-card"
+            ).length;
+
+        productCount.textContent =
+            count === 1
+                ? "1 product found"
+                : count + " products found";
+
+    }
+
+    updateProductCount();
+
+
+    // WATCH FOR PRODUCT FILTERING AND UPDATES
+
+    if (productContainer) {
+
+        const observer = new MutationObserver(
+            updateProductCount
+        );
+
+        observer.observe(productContainer, {
+
+            childList: true
+
+        });
+
+    }
+
+});

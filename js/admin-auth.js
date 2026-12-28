@@ -38,3 +38,34 @@ if (adminLoginForm) {
     });
 
 }
+// =========================================
+// ADMIN PASSWORD VISIBILITY
+// =========================================
+
+const adminTogglePassword =
+    document.getElementById("admin-toggle-password");
+
+const adminPasswordInput =
+    document.getElementById("admin-password");
+
+if (adminTogglePassword && adminPasswordInput) {
+
+    adminTogglePassword.addEventListener("click", function () {
+
+        const isHidden =
+            adminPasswordInput.type === "password";
+
+        adminPasswordInput.type =
+            isHidden ? "text" : "password";
+
+        this.textContent =
+            isHidden ? "Hide" : "Show";
+
+        this.setAttribute(
+            "aria-label",
+            isHidden ? "Hide password" : "Show password"
+        );
+
+    });
+
+}

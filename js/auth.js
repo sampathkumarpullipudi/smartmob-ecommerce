@@ -127,31 +127,35 @@ if (loginForm) {
 }
 
 
-// ==================================
-// SHOW / HIDE PASSWORD
-// ==================================
+document.querySelectorAll(".toggle-password")
+    .forEach(button => {
 
-document.querySelectorAll(".toggle-password").forEach(button => {
+        button.addEventListener("click", function() {
 
-    button.addEventListener("click", function() {
+            const targetId = this.dataset.target;
 
-        const targetId = this.dataset.target;
-        const passwordInput = document.getElementById(targetId);
+            const passwordInput =
+                document.getElementById(targetId);
 
-        if (!passwordInput) return;
+            if (!passwordInput) return;
 
-        if (passwordInput.type === "password") {
+            const isHidden =
+                passwordInput.type === "password";
 
-            passwordInput.type = "text";
-            this.textContent = "🙈";
+            passwordInput.type =
+                isHidden ? "text" : "password";
 
-        } else {
+            this.textContent =
+                isHidden ? "Hide" : "Show";
 
-            passwordInput.type = "password";
-            this.textContent = "👁";
+            this.setAttribute(
+                "aria-label",
+                (isHidden ? "Hide " : "Show ") +
+                (targetId === "confirm-password"
+                    ? "confirmation password"
+                    : "password")
+            );
 
-        }
+        });
 
     });
-
-});

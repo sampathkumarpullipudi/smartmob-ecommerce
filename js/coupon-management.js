@@ -14,89 +14,241 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let coupons = getSmartMobCoupons();
     let editingCode = null;
+    // Custom discount type buttons
 
-    function renderCoupons() {
-        couponList.innerHTML = "";
+const typeButtons = document.querySelectorAll(
+    ".sm-coupon-type-buttons button"
+);
 
-        const codes = Object.keys(coupons);
+function syncCouponType() {
 
-        if (codes.length === 0) {
-            couponList.textContent = "No coupons created yet.";
-            return;
-        }
+    typeButtons.forEach(button => {
 
-        codes.forEach(function (code) {
-            const coupon = coupons[code];
+        const selected =
+            button.dataset.type === couponType.value;
 
-            const card = document.createElement("div");
-            card.className = "coupon-admin-card";
+        button.classList.toggle("active", selected);
 
-            const heading = document.createElement("h3");
-            heading.textContent = coupon.code;
+        button.setAttribute("aria-pressed", String(selected));
 
-            const details = document.createElement("p");
-            details.textContent =
-                (coupon.type === "percentage"
-                    ? coupon.discount + "%"
-                    : "₹" + coupon.discount) +
-                " discount | Minimum purchase: ₹" +
-                coupon.minimumPurchase +
-                " | Maximum discount: ₹" +
-                coupon.maximumDiscount;
+    });
 
-            const expiry = document.createElement("p");
-            expiry.textContent = coupon.expiryDate
-                ? "Expiry: " + coupon.expiryDate
+}
+
+typeButtons.forEach(button => {
+
+    button.addEventListener("click", function () {
+
+        couponType.value = button.dataset.type;
+
+        syncCouponType();
+
+    });
+
+});
+
+syncCouponType();
+
+   function renderCoupons() {
+
+    couponList.innerHTML = "";
+
+    const codes = Object.keys(coupons);
+
+    if (codes.length === 0) {
+
+        couponList.textContent = "No coupons created yet.";
+
+        return;
+
+    }
+
+    const today = new Date();
+
+    const todayString =
+        today.getFullYear() + "-" +
+        String(today.getMonth() + 1).padStart(2, "0") + "-" +
+        String(today.getDate()).padStart(2, "0");
+
+
+    codes.forEach(function (code) {
+
+        const coupon = coupons[code];
+
+        const expired =
+            coupon.expiryDate && coupon.expiryDate < todayString;
+
+        const card = document.createElement("div");
+
+        card.className = "coupon-admin-card";
+
+        card.innerHTML = `
+
+            <div class="sm-coupon-card-top">
+
+                <div class="sm-coupon-code"></div>
+
+                <div class="sm-coupon-status"></div>
+
+            </div>
+
+            <div class="sm-coupon-offer"></div>
+
+            <div class="sm-coupon-details">
+
+                <div>
+                    <p>Minimum Purchase</p>
+                    <strong class="sm-coupon-minimum"></strong>
+                </div>
+
+                <div>
+                    <p>Maximum Discount</p>
+                    <strong class="sm-coupon-maximum"></strong>
+                </div>
+
+            </div>
+
+            <div class="sm-coupon-expiry"></div>
+
+            <div class="sm-coupon-card-actions"></div>
+
+        `;
+
+        const status = card.querySelector(".sm-coupon-status");
+
+        card.querySelector(".sm-coupon-code").textContent =
+            coupon.code;
+
+        card.querySelector(".sm-coupon-offer").textContent =
+
+            coupon.type === "percentage"
+                ? coupon.discount + "% OFF"
+                : "₹" + Number(coupon.discount)
+                    .toLocaleString("en-IN") + " OFF";
+
+        card.querySelector(".sm-coupon-minimum").textContent =
+            "₹" + Number(coupon.minimumPurchase)
+                .toLocaleString("en-IN");
+
+        card.querySelector(".sm-coupon-maximum").textContent =
+            "₹" + Number(coupon.maximumDiscount)
+                .toLocaleString("en-IN");
+
+        card.querySelector(".sm-coupon-expiry").textContent =
+            coupon.expiryDate
+                ? "Expires on: " +
+                    coupon.expiryDate.split("-").reverse().join("-")
                 : "No expiry date";
 
-            const status = document.createElement("p");
-            status.textContent = coupon.enabled ? "Enabled" : "Disabled";
 
-            const editButton = document.createElement("button");
-            editButton.type = "button";
-            editButton.textContent = "Edit";
-            editButton.addEventListener("click", function () {
-                startEdit(code);
-            });
+        // Coupon status
 
-            const toggleButton = document.createElement("button");
-            toggleButton.type = "button";
-            toggleButton.textContent = coupon.enabled ? "Disable" : "Enable";
-            toggleButton.addEventListener("click", function () {
-                coupons[code].enabled = !coupons[code].enabled;
-                saveSmartMobCoupons(coupons);
-                renderCoupons();
-            });
+        if (!coupon.enabled) {
 
-            const deleteButton = document.createElement("button");
-            deleteButton.type = "button";
-            deleteButton.textContent = "Delete";
-            deleteButton.addEventListener("click", function () {
-                if (!confirm("Delete coupon " + code + "?")) return;
+            status.textContent = "Disabled";
+            status.classList.add("disabled");
 
-                delete coupons[code];
-                saveSmartMobCoupons(coupons);
+        } else if (expired) {
 
-                if (editingCode === code) {
-                    resetForm();
-                }
+            status.textContent = "Expired";
+            status.classList.add("expired");
 
-                renderCoupons();
-            });
+        } else {
 
-            card.append(
-                heading,
-                details,
-                expiry,
-                status,
-                editButton,
-                toggleButton,
-                deleteButton
-            );
+            status.textContent = "Active";
+            status.classList.add("active");
 
-            couponList.appendChild(card);
+        }
+
+
+        // Edit button
+
+        const editButton = document.createElement("button");
+
+        editButton.type = "button";
+        editButton.textContent = "Edit";
+        editButton.className = "sm-coupon-edit";
+
+        editButton.addEventListener("click", function () {
+
+            startEdit(code);
+
         });
-    }
+
+
+        // Enable / Disable button
+
+        const toggleButton = document.createElement("button");
+
+        toggleButton.type = "button";
+
+        toggleButton.textContent =
+            coupon.enabled ? "Disable" : "Enable";
+
+        toggleButton.className = coupon.enabled
+            ? "sm-coupon-disable"
+            : "sm-coupon-enable";
+
+        toggleButton.addEventListener("click", function () {
+
+            coupons[code].enabled = !coupons[code].enabled;
+
+            saveSmartMobCoupons(coupons);
+
+            renderCoupons();
+
+        });
+
+
+        // Delete button
+
+        const deleteButton = document.createElement("button");
+
+        deleteButton.type = "button";
+        deleteButton.textContent = "Delete";
+        deleteButton.className = "sm-coupon-delete";
+
+        deleteButton.addEventListener("click", async function () {
+
+            const confirmed = await smConfirm(
+
+    "Delete Coupon?",
+
+    "Are you sure you want to delete coupon " + code + "?",
+
+    "Delete Coupon"
+
+);
+
+if (!confirmed) return;
+
+            delete coupons[code];
+
+            saveSmartMobCoupons(coupons);
+            smToast("Coupon deleted successfully!", "success");
+
+            if (editingCode === code) {
+
+                resetForm();
+
+            }
+
+            renderCoupons();
+
+        });
+
+
+        card.querySelector(".sm-coupon-card-actions").append(
+            editButton,
+            toggleButton,
+            deleteButton
+        );
+
+        couponList.appendChild(card);
+
+    });
+
+}
 
     function startEdit(code) {
         const coupon = coupons[code];
@@ -105,6 +257,7 @@ document.addEventListener("DOMContentLoaded", function () {
         couponCode.value = coupon.code;
         couponCode.disabled = true;
         couponType.value = coupon.type;
+        syncCouponType();
         couponDiscount.value = coupon.discount;
         couponMinimum.value = coupon.minimumPurchase;
         couponMaximum.value = coupon.maximumDiscount;
@@ -119,6 +272,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function resetForm() {
         couponForm.reset();
+        syncCouponType();
         couponCode.disabled = false;
         couponMinimum.value = 0;
         editingCode = null;
@@ -158,7 +312,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         if (!editingCode && coupons[code]) {
-            alert("This coupon code already exists.");
+            smToast("This coupon code already exists.", "error");
             return;
         }
 
@@ -178,7 +332,7 @@ document.addEventListener("DOMContentLoaded", function () {
         resetForm();
         renderCoupons();
 
-        alert("Coupon saved successfully!");
+        smToast("Coupon saved successfully!", "success");
     });
 
     cancelButton.addEventListener("click", resetForm);
