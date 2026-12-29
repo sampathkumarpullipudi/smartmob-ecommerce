@@ -203,6 +203,13 @@ const checkoutForm =
 checkoutForm.addEventListener("submit", function(event) {
 
     event.preventDefault();
+    if (!isSmartMobLoggedIn()) {
+
+    showLoginRequired("buy");
+
+    return;
+
+}
 
     const cart = getCart();
 

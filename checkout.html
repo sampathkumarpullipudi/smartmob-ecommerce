@@ -86,6 +86,43 @@
             }
         }
     </style>
+    <script>
+
+    (function () {
+
+        let user = null;
+
+        try {
+
+            user = JSON.parse(
+                localStorage.getItem("loggedInUser")
+            );
+
+        } catch (error) {
+
+            user = null;
+
+        }
+
+        if (!user || !user.email) {
+
+            const returnPage =
+                window.location.pathname +
+                window.location.search;
+
+            window.location.replace(
+
+                "login.html?returnTo=" +
+                encodeURIComponent(returnPage)
+
+            );
+
+        }
+
+    })();
+
+</script>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 </head>
 
 <body class="sm-checkout-page">

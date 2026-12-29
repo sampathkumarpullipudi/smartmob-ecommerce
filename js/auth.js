@@ -136,17 +136,19 @@ if (returnPage) {
         );
 
         const allowedPages = [
-            "./",
-            "index.html",
-            "products.html",
-            "product-details.html",
-            "wishlist.html",
-            "products",
-            "product-details",
-            "wishlist"
-        ].map(page =>
-            new URL(page, window.location.href).pathname
-        );
+    "./",
+    "index.html",
+    "products.html",
+    "product-details.html",
+    "wishlist.html",
+    "checkout.html",
+    "products",
+    "product-details",
+    "wishlist",
+    "checkout"
+].map(page =>
+    new URL(page, window.location.href).pathname
+);
 
         if (
             target.origin === window.location.origin &&
