@@ -114,7 +114,60 @@ if (loginForm) {
 
             alert("Login successful!");
 
-            window.location.href = "index.html";
+            const params = new URLSearchParams(
+    window.location.search
+);
+
+const returnPage =
+    params.get("returnTo") ||
+    sessionStorage.getItem("smartmobReturnPage");
+
+sessionStorage.removeItem("smartmobReturnPage");
+
+let destination = "index.html";
+
+if (returnPage) {
+
+    try {
+
+        const target = new URL(
+            returnPage,
+            window.location.href
+        );
+
+        const allowedPages = [
+            "./",
+            "index.html",
+            "products.html",
+            "product-details.html",
+            "wishlist.html",
+            "products",
+            "product-details",
+            "wishlist"
+        ].map(page =>
+            new URL(page, window.location.href).pathname
+        );
+
+        if (
+            target.origin === window.location.origin &&
+            allowedPages.includes(target.pathname)
+        ) {
+
+            destination = target.href;
+
+        }
+
+    } catch (error) {
+
+        destination = "index.html";
+
+    }
+
+}
+
+window.location.href = destination;
+
+return;
 
         } else {
 

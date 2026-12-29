@@ -290,6 +290,27 @@ function smConfirm(
             confirmText;
 
         document.body.appendChild(dialog);
+        // Remember the current page before login or signup
+
+dialog.querySelectorAll(
+    ".sm-login-popup-button, .sm-login-popup-signup a"
+).forEach(link => {
+
+    link.addEventListener("click", function () {
+
+        sessionStorage.setItem(
+
+            "smartmobReturnPage",
+
+            window.location.pathname +
+            window.location.search +
+            window.location.hash
+
+        );
+
+    });
+
+});
 
         dialog.addEventListener("close", function () {
 
@@ -317,3 +338,199 @@ function smConfirm(
     });
 
 }
+
+/* =========================================
+   SMARTMOB - LOGIN REQUIRED POPUP
+========================================= */
+
+// Check whether the customer is logged in
+
+function isSmartMobLoggedIn() {
+
+    try {
+
+        const user = JSON.parse(
+            localStorage.getItem("loggedInUser")
+        );
+
+        return Boolean(user && user.email);
+
+    } catch (error) {
+
+        return false;
+
+    }
+
+}
+
+
+// Display login required popup
+
+function showLoginRequired(action = "cart") {
+
+    if (document.querySelector("#sm-login-required-dialog")) {
+        return;
+    }
+
+    const message = action === "wishlist"
+
+        ? "Please log in to your SmartMob account to save products to your wishlist."
+
+        : action === "buy"
+
+            ? "Please log in to your SmartMob account to purchase this product."
+
+            : "Please log in to your SmartMob account to add products to your cart.";
+
+
+    const dialog = document.createElement("dialog");
+
+    dialog.id = "sm-login-required-dialog";
+
+    dialog.setAttribute("aria-labelledby", "sm-login-title");
+    dialog.setAttribute("aria-describedby", "sm-login-description");
+
+    dialog.innerHTML = `
+
+        <div class="sm-login-popup-icon">
+
+            🔒
+
+        </div>
+
+        <h2 id="sm-login-title">
+            Login Required
+        </h2>
+
+        <p id="sm-login-description"></p>
+
+        <div class="sm-login-popup-actions">
+
+            <button type="button"
+                    class="sm-login-popup-cancel"
+                    autofocus>
+
+                Cancel
+
+            </button>
+
+            <a href="login.html"
+               class="sm-login-popup-button">
+
+                Login →
+
+            </a>
+
+        </div>
+
+        <div class="sm-login-popup-signup">
+
+            New to SmartMob?
+
+            <a href="signup.html">
+                Create Account
+            </a>
+
+        </div>
+
+    `;
+
+    dialog.querySelector("#sm-login-description")
+        .textContent = message;
+
+    document.body.appendChild(dialog);
+    // Pass the current page to the login URL
+
+const loginLink = dialog.querySelector(
+    ".sm-login-popup-button"
+);
+
+const currentPage =
+    window.location.pathname +
+    window.location.search +
+    window.location.hash;
+
+loginLink.href =
+    "login.html?returnTo=" +
+    encodeURIComponent(currentPage);
+
+
+    // Cancel popup
+
+    dialog.querySelector(".sm-login-popup-cancel")
+        .addEventListener("click", function () {
+
+            dialog.close();
+
+        });
+
+
+    // Remove popup after closing
+
+    dialog.addEventListener("close", function () {
+
+        dialog.remove();
+
+    }, { once: true });
+
+
+    dialog.showModal();
+
+}
+
+
+// Prevent guest users from adding products
+
+document.addEventListener("click", function (event) {
+
+    if (!(event.target instanceof Element)) return;
+
+    const wishlistButton = event.target.closest(
+        ".wishlist-btn, .sm-details-wishlist"
+    );
+
+    const buyButton = event.target.closest(
+        "#buy-now, .buy-now-btn"
+    );
+
+    const cartButton = event.target.closest(
+        ".add-cart, #details-add-cart, .details-cart-btn, .sm-wishlist-cart"
+    );
+
+
+    // Ignore unrelated buttons
+
+    if (!wishlistButton && !buyButton && !cartButton) {
+        return;
+    }
+
+
+    // Allow logged-in customers
+
+    if (isSmartMobLoggedIn()) return;
+
+
+    // Stop the original add-to-cart or wishlist action
+
+    event.preventDefault();
+
+    event.stopImmediatePropagation();
+
+
+    // Display appropriate login message
+
+    if (wishlistButton) {
+
+        showLoginRequired("wishlist");
+
+    } else if (buyButton) {
+
+        showLoginRequired("buy");
+
+    } else {
+
+        showLoginRequired("cart");
+
+    }
+
+}, true);
