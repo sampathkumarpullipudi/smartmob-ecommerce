@@ -151,12 +151,42 @@
 
     }
 
-    const order = orders.find(
-        item => item.orderId === orderId
+    // Verify logged-in customer
+
+let loggedInUser = null;
+
+try {
+
+    loggedInUser = JSON.parse(
+        localStorage.getItem("loggedInUser")
     );
 
+} catch (error) {
+
+    loggedInUser = null;
+
+}
+
+const accountEmail = String(
+    loggedInUser?.email || ""
+).trim().toLowerCase();
+
+// Find only the customer's own order
+
+const order = orders.find(item =>
+
+    accountEmail !== "" &&
+
+    String(item.orderId) === String(orderId) &&
+
+    String(
+        item.accountEmail || item.customer?.email || ""
+    ).trim().toLowerCase() === accountEmail
+
+);
+
     document.getElementById("order-id").textContent =
-        orderId || "Not available";
+    order?.orderId || "Not available";
 
     if (order) {
 

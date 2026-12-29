@@ -18575,3 +18575,64 @@ img[src$="/favicon.svg"] {
     padding: clamp(4px, 1vw, 16px);
     box-sizing: border-box;
 }
+
+/* PRODUCT IMAGE VIEWER NAVIGATION */
+
+.sm-image-viewer-actions {
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.sm-viewer-prev,
+.sm-viewer-next {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border-radius: 10px;
+    border: 1px solid var(--sm-border);
+    background: var(--sm-bg);
+    color: var(--sm-text);
+    font-size: 30px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.sm-viewer-prev:hover,
+.sm-viewer-next:hover {
+    background: var(--sm-primary);
+    color: white;
+    border-color: var(--sm-primary);
+}
+
+.sm-viewer-count {
+    color: var(--sm-muted);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.sm-viewer-prev[hidden],
+.sm-viewer-next[hidden],
+.sm-viewer-count[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 600px) {
+
+    .sm-image-viewer-actions {
+        gap: 8px;
+    }
+
+    .sm-viewer-prev,
+    .sm-viewer-next {
+        width: 40px;
+        height: 40px;
+    }
+
+}
+.sm-image-viewer-content:not(.zoomed) {
+    touch-action: pan-y pinch-zoom;
+}

@@ -44,9 +44,13 @@ productToggle.addEventListener("click", function () {
 
     // Get only this customer's orders
     const userOrders = orders.filter(order =>
-        order.customer?.email?.toLowerCase() ===
-        loggedInUser.email.toLowerCase()
-    );
+
+    (order.accountEmail || order.customer?.email || "")
+        .trim().toLowerCase() ===
+
+    loggedInUser.email.trim().toLowerCase()
+
+);
 
     if (userOrders.length === 0) {
         whatsappLink.disabled = true;

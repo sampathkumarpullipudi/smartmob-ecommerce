@@ -9,71 +9,9 @@
 // STEP 1: DEFAULT MOBILE PRODUCTS
 // ==========================================
 
-const defaultMobiles = [
-    {
-        id: 1,
-        name: "iPhone 17",
-        brand: "Apple",
-        price: 79999,
-        oldPrice: 89999,
-        discount: "11%",
-        image: "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=500"
-    },
-    {
-        id: 2,
-        name: "Samsung Galaxy S25",
-        brand: "Samsung",
-        price: 74999,
-        oldPrice: 84999,
-        discount: "12%",
-        image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500"
-    },
-    {
-        id: 3,
-        name: "OnePlus 13",
-        brand: "OnePlus",
-        price: 69999,
-        oldPrice: 79999,
-        discount: "13%",
-        image: "https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=500"
-    },
-    {
-        id: 4,
-        name: "Redmi Note 14 Pro",
-        brand: "Redmi",
-        price: 24999,
-        oldPrice: 29999,
-        discount: "17%",
-        image: "https://images.unsplash.com/photo-1512499617640-c74ae3a79d37?w=500"
-    }
-];
+// Load products from common storage
 
-
-// ==========================================
-// STEP 2: LOAD PRODUCTS FROM LOCALSTORAGE
-// ==========================================
-
-let mobiles;
-
-try {
-    mobiles = JSON.parse(localStorage.getItem("mobiles"));
-} catch (error) {
-    mobiles = null;
-}
-
-if (!Array.isArray(mobiles) || mobiles.length === 0) {
-    mobiles = defaultMobiles;
-
-    localStorage.setItem(
-        "mobiles",
-        JSON.stringify(mobiles)
-    );
-}
-
-
-// ==========================================
-// STEP 3: GET PRODUCT ID FROM URL
-// ==========================================
+let mobiles = getSmartMobProducts();
 
 const urlParams = new URLSearchParams(
     window.location.search
@@ -1100,13 +1038,25 @@ document.addEventListener("DOMContentLoaded", function () {
 
             <div class="sm-image-viewer-actions">
 
-                <button type="button" class="sm-zoom-toggle">
+    <button type="button"
+            class="sm-viewer-prev"
+            aria-label="Previous image">
+        ‹
+    </button>
 
-                    Zoom In +
+    <span class="sm-viewer-count" aria-live="polite"></span>
 
-                </button>
+    <button type="button" class="sm-zoom-toggle">
+        Zoom In +
+    </button>
 
-            </div>
+    <button type="button"
+            class="sm-viewer-next"
+            aria-label="Next image">
+        ›
+    </button>
+
+</div>
 
         `;
 
@@ -1124,6 +1074,127 @@ document.addEventListener("DOMContentLoaded", function () {
         viewerImage.src = galleryImages[currentImageIndex];
 
         viewerImage.alt = product.name;
+        // Image viewer navigation
+
+const prevButton = dialog.querySelector(".sm-viewer-prev");
+const nextButton = dialog.querySelector(".sm-viewer-next");
+const imageCount = dialog.querySelector(".sm-viewer-count");
+
+function updateViewerImage() {
+
+    viewerImage.src = galleryImages[currentImageIndex];
+
+    viewerImage.alt =
+        product.name + " image " + (currentImageIndex + 1);
+
+    imageCount.textContent =
+        (currentImageIndex + 1) + " / " + galleryImages.length;
+
+    viewerContent.classList.remove("zoomed");
+    zoomButton.textContent = "Zoom In +";
+
+    viewerContent.scrollTop = 0;
+    viewerContent.scrollLeft = 0;
+
+}
+
+function changeViewerImage(direction) {
+
+    const nextIndex =
+        (currentImageIndex + direction + galleryImages.length)
+        % galleryImages.length;
+
+    selectGalleryImage(nextIndex);
+
+    updateViewerImage();
+
+}
+
+prevButton.addEventListener("click", function () {
+    changeViewerImage(-1);
+});
+
+nextButton.addEventListener("click", function () {
+    changeViewerImage(1);
+});
+
+// Mobile image swipe navigation
+
+let touchStartX = null;
+let touchStartY = null;
+
+viewerContent.addEventListener("touchstart", function (event) {
+
+    touchStartX = null;
+    touchStartY = null;
+
+    if (event.touches.length !== 1) return;
+
+    if (viewerContent.classList.contains("zoomed")) return;
+
+    touchStartX = event.touches[0].clientX;
+    touchStartY = event.touches[0].clientY;
+
+}, { passive: true });
+
+viewerContent.addEventListener("touchend", function (event) {
+
+    if (touchStartX === null || touchStartY === null) return;
+
+    const differenceX =
+        touchStartX - event.changedTouches[0].clientX;
+
+    const differenceY =
+        touchStartY - event.changedTouches[0].clientY;
+
+    touchStartX = null;
+    touchStartY = null;
+
+    if (galleryImages.length <= 1) return;
+
+    if (
+        Math.abs(differenceX) > 50 &&
+        Math.abs(differenceX) > Math.abs(differenceY)
+    ) {
+
+        changeViewerImage(differenceX > 0 ? 1 : -1);
+
+    }
+
+}, { passive: true });
+
+viewerContent.addEventListener("touchcancel", function () {
+    touchStartX = null;
+    touchStartY = null;
+});
+
+// Keyboard navigation
+
+dialog.addEventListener("keydown", function (event) {
+
+    if (galleryImages.length <= 1) return;
+
+    if (event.key === "ArrowLeft") {
+
+        event.preventDefault();
+        changeViewerImage(-1);
+
+    } else if (event.key === "ArrowRight") {
+
+        event.preventDefault();
+        changeViewerImage(1);
+
+    }
+
+});
+
+// Hide navigation for single-image products
+
+prevButton.hidden = galleryImages.length <= 1;
+nextButton.hidden = galleryImages.length <= 1;
+imageCount.hidden = galleryImages.length <= 1;
+
+updateViewerImage();
 
 
         // Zoom in and out

@@ -265,9 +265,13 @@ const total = subtotal - discount;
     // Create order
     const order = {
 
-        orderId: "SM" + Date.now(),
+    orderId: "SM" + Date.now(),
 
-        customer: {
+    accountEmail: JSON.parse(
+        localStorage.getItem("loggedInUser")
+    ).email.trim().toLowerCase(),
+
+    customer: {
             name,
             email,
             phone,
@@ -286,6 +290,8 @@ total: total,
         paymentMethod: payment,
 
         orderDate: new Date().toLocaleString(),
+
+orderDateISO: new Date().toISOString(),
 
         status: "Order Placed"
 

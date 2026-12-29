@@ -5,6 +5,51 @@
 // ==================================
 
 // Safely get registered users
+// SMARTMOB - PASSWORD HASHING
+
+async function hashPassword(password, salt) {
+
+    const encoder = new TextEncoder();
+
+    const key = await crypto.subtle.importKey(
+        "raw",
+        encoder.encode(password),
+        "PBKDF2",
+        false,
+        ["deriveBits"]
+    );
+
+    const hash = await crypto.subtle.deriveBits(
+        {
+            name: "PBKDF2",
+            salt: new Uint8Array(salt),
+            iterations: 600000,
+            hash: "SHA-256"
+        },
+        key,
+        256
+    );
+
+    return Array.from(new Uint8Array(hash))
+        .map(byte => byte.toString(16).padStart(2, "0"))
+        .join("");
+
+}
+
+async function createPasswordRecord(password) {
+
+    const salt = Array.from(
+        crypto.getRandomValues(new Uint8Array(16))
+    );
+
+    const passwordHash = await hashPassword(password, salt);
+
+    return {
+        salt,
+        passwordHash
+    };
+
+}
 function getUsers() {
     try {
         const users = JSON.parse(localStorage.getItem("users"));
@@ -23,7 +68,7 @@ const signupForm = document.getElementById("signup-form");
 
 if (signupForm) {
 
-    signupForm.addEventListener("submit", function(event) {
+    signupForm.addEventListener("submit", async function(event) {
 
         event.preventDefault();
 
@@ -60,11 +105,35 @@ if (signupForm) {
             return;
         }
 
-        users.push({
-            name: name,
-            email: email,
-            password: password
-        });
+        let passwordRecord;
+
+try {
+
+    passwordRecord = await createPasswordRecord(password);
+
+} catch (error) {
+
+    message.textContent = "Unable to process password.";
+    return;
+
+}
+
+// Recheck existing users after hashing
+
+users = getUsers();
+
+if (users.some(user => user.email === email)) {
+
+    message.textContent = "Email already registered!";
+    return;
+
+}
+
+users.push({
+    name: name,
+    email: email,
+    ...passwordRecord
+});
 
         localStorage.setItem("users", JSON.stringify(users));
 
@@ -88,7 +157,7 @@ const loginForm = document.getElementById("login-form");
 
 if (loginForm) {
 
-    loginForm.addEventListener("submit", function(event) {
+    loginForm.addEventListener("submit", async function(event) {
 
         event.preventDefault();
 
@@ -101,9 +170,55 @@ if (loginForm) {
 
         const users = getUsers();
 
-        const validUser = users.find(user =>
-            user.email === email && user.password === password
-        );
+        let validUser = users.find(user => user.email === email);
+
+try {
+
+    if (validUser) {
+
+        if (validUser.passwordHash && validUser.salt) {
+
+            const enteredHash = await hashPassword(
+                password,
+                validUser.salt
+            );
+
+            if (enteredHash !== validUser.passwordHash) {
+
+                validUser = null;
+
+            }
+
+        } else if (validUser.password === password) {
+
+            // Upgrade existing accounts after successful login
+
+            const passwordRecord =
+                await createPasswordRecord(password);
+
+            Object.assign(validUser, passwordRecord);
+
+            delete validUser.password;
+
+            localStorage.setItem(
+                "users",
+                JSON.stringify(users)
+            );
+
+        } else {
+
+            validUser = null;
+
+        }
+
+    }
+
+} catch (error) {
+
+    message.textContent = "Unable to verify password.";
+    return;
+
+}
 
         if (validUser) {
 

@@ -415,20 +415,78 @@ if (editForm) {
 
         localStorage.setItem("users", JSON.stringify(users));
 
-        // Move saved addresses if the email changes
-        if (oldEmail !== newEmail) {
+        // Transfer account data when email changes
 
-            const oldKey = "addresses_" + oldEmail;
-            const newKey = "addresses_" + newEmail;
+if (oldEmail !== newEmail) {
 
-            const oldAddresses = localStorage.getItem(oldKey);
+    const storagePrefixes = [
+        "addresses_",
+        "cart_user_",
+        "wishlist_user_",
+        "profilePicture_"
+    ];
 
-            if (oldAddresses !== null) {
-                localStorage.setItem(newKey, oldAddresses);
-                localStorage.removeItem(oldKey);
-            }
+    storagePrefixes.forEach(prefix => {
+
+        const oldKey = prefix + oldEmail;
+        const newKey = prefix + newEmail;
+
+        const savedData = localStorage.getItem(oldKey);
+
+        if (savedData !== null) {
+
+            localStorage.setItem(newKey, savedData);
+            localStorage.removeItem(oldKey);
 
         }
+
+    });
+
+    // Transfer order ownership
+
+    try {
+
+        const orders = JSON.parse(
+            localStorage.getItem("orders")
+        ) || [];
+
+        if (Array.isArray(orders)) {
+
+            const updatedOrders = orders.map(order => {
+
+                const ownerEmail = String(
+                    order.accountEmail ||
+                    order.customer?.email ||
+                    ""
+                ).trim().toLowerCase();
+
+                if (ownerEmail === oldEmail) {
+
+                    return {
+                        ...order,
+                        accountEmail: newEmail
+                    };
+
+                }
+
+                return order;
+
+            });
+
+            localStorage.setItem(
+                "orders",
+                JSON.stringify(updatedOrders)
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error("Unable to update order ownership:", error);
+
+    }
+
+}
 
         loggedInUser.name = newName;
         loggedInUser.email = newEmail;

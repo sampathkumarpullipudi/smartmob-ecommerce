@@ -171,9 +171,13 @@ function displayMyOrders() {
 
     // Show only logged-in customer's orders
     const userOrders = orders.filter(order =>
-        order.customer?.email?.toLowerCase() ===
-        loggedInUser.email?.toLowerCase()
-    );
+
+    (order.accountEmail || order.customer?.email || "")
+        .trim().toLowerCase() ===
+
+    loggedInUser.email.trim().toLowerCase()
+
+);
 
     if (userOrders.length === 0) {
 
@@ -538,12 +542,14 @@ function generateOrderInvoice(orderId) {
 
     const order = orders.find(item =>
 
-        String(item.orderId) === String(orderId) &&
+    String(item.orderId) === String(orderId) &&
 
-        item.customer?.email?.toLowerCase() ===
-        user.email.toLowerCase()
+    (item.accountEmail || item.customer?.email || "")
+        .trim().toLowerCase() ===
 
-    );
+    user.email.trim().toLowerCase()
+
+);
 
     if (!order) {
 

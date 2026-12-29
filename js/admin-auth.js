@@ -1,8 +1,8 @@
 
 // SMARTMOB ADMIN LOGIN
 
-const ADMIN_EMAIL = "sampathkumarpullipudi@gmail.com";
-const ADMIN_PASSWORD = "Sampath@123";
+const ADMIN_EMAIL = "admin@gmail.com";
+const ADMIN_PASSWORD = "admin@123";
 
 const adminLoginForm = document.getElementById("admin-login-form");
 

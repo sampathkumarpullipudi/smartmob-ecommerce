@@ -137,9 +137,7 @@ const cancelButton =
 
 function getProducts() {
 
-    return JSON.parse(
-        localStorage.getItem("mobiles")
-    ) || [];
+    return getSmartMobProducts();
 
 }
 
@@ -642,7 +640,9 @@ function getFilteredOrders() {
 
     return orders.filter(order => {
 
-        const orderDate = new Date(order.orderDate);
+        const orderDate = new Date(
+    order.orderDateISO || order.orderDate
+);
 
         if (isNaN(orderDate.getTime())) {
             return false;
@@ -884,7 +884,9 @@ function drawSalesRevenueChart() {
             return;
         }
 
-        const orderDate = new Date(order.orderDate);
+        const orderDate = new Date(
+    order.orderDateISO || order.orderDate
+);
 
         if (isNaN(orderDate.getTime())) return;
 
