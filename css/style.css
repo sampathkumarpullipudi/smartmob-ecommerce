@@ -18293,3 +18293,185 @@ html[data-theme="dark"]
     }
 
 }
+/* =========================================
+   SMARTMOB - SMART SEARCH SUGGESTIONS
+========================================= */
+
+.sm-search-suggestions {
+    position: fixed;
+    z-index: 12000;
+
+    box-sizing: border-box;
+    padding: 6px;
+
+    background: var(--sm-surface);
+    border: 1px solid var(--sm-border);
+    border-radius: 14px;
+
+    box-shadow: var(--sm-shadow-hover);
+
+    overflow-y: auto;
+}
+
+.sm-search-suggestions[hidden] {
+    display: none !important;
+}
+
+/* Search result */
+
+.sm-search-result {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 10px;
+
+    text-decoration: none;
+    color: var(--sm-text);
+
+    border-radius: 9px;
+
+    transition: background 0.2s ease;
+}
+
+.sm-search-result:hover,
+.sm-search-result.active {
+    background: rgba(37, 99, 235, 0.10);
+}
+
+/* Product image */
+
+.sm-search-result-image {
+    width: 52px;
+    height: 60px;
+
+    flex-shrink: 0;
+
+    padding: 5px;
+    box-sizing: border-box;
+
+    background: #ffffff;
+    border-radius: 8px;
+}
+
+.sm-search-result-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Product details */
+
+.sm-search-result-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.sm-search-result-info strong {
+    display: block;
+
+    color: var(--sm-text);
+
+    font-size: 14px;
+    font-weight: 600;
+
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+}
+
+.sm-search-result-info small {
+    display: block;
+
+    margin-top: 4px;
+
+    font-size: 11px;
+    color: var(--sm-muted);
+}
+
+/* Product price */
+
+.sm-search-result-price {
+    flex-shrink: 0;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    color: var(--sm-price);
+}
+
+/* Empty search results */
+
+.sm-search-empty {
+    padding: 24px 12px;
+
+    font-size: 14px;
+    text-align: center;
+
+    color: var(--sm-muted);
+}
+
+/* Mobile responsive */
+
+@media (max-width: 600px) {
+
+    .sm-search-suggestions {
+        border-radius: 12px;
+    }
+
+    .sm-search-result {
+        gap: 8px;
+        padding: 8px;
+    }
+
+    .sm-search-result-image {
+        width: 44px;
+        height: 52px;
+    }
+
+    .sm-search-result-info strong {
+        font-size: 12px;
+    }
+
+    .sm-search-result-price {
+        font-size: 12px;
+    }
+
+    .sm-search-result-info small {
+        font-size: 10px;
+    }
+
+}
+
+/* SIMPLE SEARCH SUGGESTIONS */
+
+.sm-search-suggestions {
+    padding: 6px;
+    border-radius: 12px;
+}
+
+.sm-search-result {
+    display: block;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--sm-text);
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+.sm-search-result:hover,
+.sm-search-result.active {
+    background: rgba(37, 99, 235, 0.10);
+    color: var(--sm-focus);
+}
+
+@media (max-width: 600px) {
+
+    .sm-search-result {
+        padding: 11px 12px;
+        font-size: 13px;
+    }
+
+}

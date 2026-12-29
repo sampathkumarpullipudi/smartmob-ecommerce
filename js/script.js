@@ -1696,3 +1696,430 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 });
+/* =========================================
+   SMARTMOB - SMART SEARCH SUGGESTIONS
+========================================= */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const input =
+        document.getElementById("header-search-input") ||
+        document.getElementById("search");
+
+    if (!input) return;
+
+
+    // Search suggestions container
+
+    const panel = document.createElement("div");
+
+    panel.id = "sm-search-suggestions";
+
+    panel.className = "sm-search-suggestions";
+
+    panel.setAttribute("role", "listbox");
+
+    panel.hidden = true;
+
+    document.body.appendChild(panel);
+
+
+    input.setAttribute("autocomplete", "off");
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-autocomplete", "list");
+    input.setAttribute("aria-expanded", "false");
+    input.setAttribute("aria-controls", panel.id);
+
+
+    let activeIndex = -1;
+
+
+    // Close suggestions
+
+    function closeSuggestions() {
+
+        panel.hidden = true;
+
+        activeIndex = -1;
+
+        input.setAttribute("aria-expanded", "false");
+
+        input.removeAttribute("aria-activedescendant");
+
+    }
+
+
+    // Position suggestions below search bar
+
+    function positionSuggestions() {
+
+        if (panel.hidden) return;
+
+        const anchor =
+            input.closest(".sm-header-search") || input;
+
+        const rect = anchor.getBoundingClientRect();
+
+        const viewportWidth =
+            document.documentElement.clientWidth;
+
+        const viewportHeight = window.innerHeight;
+
+        if (
+            rect.bottom < 0 ||
+            rect.top > viewportHeight ||
+            rect.width === 0
+        ) {
+
+            closeSuggestions();
+
+            return;
+
+        }
+
+        const width = Math.min(
+            Math.max(rect.width, 280),
+            viewportWidth - 24
+        );
+
+        const left = Math.max(
+            12,
+            Math.min(rect.left, viewportWidth - width - 12)
+        );
+
+        const below =
+            viewportHeight - rect.bottom - 16;
+
+        const above = rect.top - 16;
+
+        panel.style.width = width + "px";
+
+        panel.style.left = left + "px";
+
+
+        if (below < 200 && above > below) {
+
+            panel.style.top = "auto";
+
+            panel.style.bottom =
+                (viewportHeight - rect.top + 8) + "px";
+
+            panel.style.maxHeight =
+                Math.max(0, Math.min(360, above)) + "px";
+
+        } else {
+
+            panel.style.bottom = "auto";
+
+            panel.style.top = (rect.bottom + 8) + "px";
+
+            panel.style.maxHeight =
+                Math.max(0, Math.min(360, below)) + "px";
+
+        }
+
+    }
+
+
+    // Load products
+
+    function getSearchProducts() {
+
+        try {
+
+            const products = JSON.parse(
+                localStorage.getItem("mobiles")
+            );
+
+            return Array.isArray(products)
+                ? products
+                : [];
+
+        } catch (error) {
+
+            return [];
+
+        }
+
+    }
+
+
+    // Render matching products
+
+    function showSuggestions() {
+
+        const query = input.value.trim().toLowerCase();
+
+        if (query.length < 1) {
+
+            closeSuggestions();
+
+            return;
+
+        }
+
+        const words = query.split(/\s+/);
+
+        const products = getSearchProducts();
+
+        const matches = products.filter(product => {
+
+    const name = String(product.name || "").toLowerCase();
+    const nameWords = name.split(/\s+/);
+
+    return words.every(word =>
+        nameWords.some(nameWord => nameWord.startsWith(word))
+    );
+
+}).sort((a, b) => {
+
+    const first = String(a.name).toLowerCase().startsWith(query);
+    const second = String(b.name).toLowerCase().startsWith(query);
+
+    return Number(second) - Number(first);
+
+}).slice(0, 5);
+
+
+        panel.innerHTML = "";
+
+        activeIndex = -1;
+
+        input.removeAttribute("aria-activedescendant");
+
+
+        // No matching products
+
+        if (matches.length === 0) {
+
+            panel.innerHTML = `
+
+                <div class="sm-search-empty">
+
+                    No matching products found.
+
+                </div>
+
+            `;
+
+        }
+
+
+        // Create suggestions
+
+        matches.forEach((product, index) => {
+
+            const link = document.createElement("a");
+
+            link.className = "sm-search-result";
+
+            link.id = "sm-result-" + index;
+
+            link.href =
+                "product-details.html?id=" +
+                encodeURIComponent(product.id);
+
+            link.setAttribute("role", "option");
+
+            link.setAttribute("aria-selected", "false");
+
+            link.tabIndex = -1;
+
+            link.innerHTML = `
+
+                <div class="sm-search-result-image">
+
+                    <img alt="" loading="lazy">
+
+                </div>
+
+                <div class="sm-search-result-info">
+
+                    <strong></strong>
+
+                    <small></small>
+
+                </div>
+
+                <div class="sm-search-result-price"></div>
+
+            `;
+
+            link.querySelector("img").src = product.image;
+
+            link.querySelector("strong").textContent =
+                product.name;
+
+            link.querySelector("small").textContent =
+
+                (product.brand || "") + " · " +
+                (product.category || "Mobiles");
+
+            link.querySelector(".sm-search-result-price")
+                .textContent =
+
+                    "₹" + Number(product.price || 0)
+                        link.textContent = product.name;
+
+            panel.appendChild(link);
+
+        });
+
+        panel.hidden = false;
+
+        input.setAttribute("aria-expanded", "true");
+
+        positionSuggestions();
+
+    }
+
+
+    // Highlight keyboard-selected suggestion
+
+    function highlightResult(index) {
+
+        const results =
+            panel.querySelectorAll(".sm-search-result");
+
+        if (!results.length) return;
+
+        activeIndex =
+            (index + results.length) % results.length;
+
+        results.forEach((result, i) => {
+
+            const selected = i === activeIndex;
+
+            result.classList.toggle("active", selected);
+
+            result.setAttribute(
+                "aria-selected",
+                String(selected)
+            );
+
+        });
+
+        input.setAttribute(
+
+            "aria-activedescendant",
+
+            results[activeIndex].id
+
+        );
+
+        results[activeIndex].scrollIntoView({
+            block: "nearest"
+        });
+
+    }
+
+
+    // Search input events
+
+    input.addEventListener("input", showSuggestions);
+
+    input.addEventListener("focus", showSuggestions);
+
+
+    // Keyboard navigation
+
+    input.addEventListener("keydown", function (event) {
+
+        if (event.key === "Escape") {
+
+            closeSuggestions();
+
+            return;
+
+        }
+
+        if (panel.hidden) return;
+
+        const results =
+            panel.querySelectorAll(".sm-search-result");
+
+        if (!results.length) return;
+
+
+        if (event.key === "ArrowDown") {
+
+            event.preventDefault();
+
+            highlightResult(activeIndex + 1);
+
+        }
+
+
+        if (event.key === "ArrowUp") {
+
+            event.preventDefault();
+
+            highlightResult(
+                activeIndex < 0
+                    ? results.length - 1
+                    : activeIndex - 1
+            );
+
+        }
+
+
+        if (
+            event.key === "Enter" &&
+            activeIndex >= 0
+        ) {
+
+            event.preventDefault();
+
+            event.stopImmediatePropagation();
+
+            window.location.href =
+                results[activeIndex].href;
+
+        }
+
+    }, true);
+
+
+    // Close when clicking outside
+
+    document.addEventListener("pointerdown", function (event) {
+
+        if (
+            !panel.contains(event.target) &&
+            event.target !== input
+        ) {
+
+            closeSuggestions();
+
+        }
+
+    });
+
+
+    // Close when focus moves outside
+
+    document.addEventListener("focusin", function (event) {
+
+        if (
+            !panel.contains(event.target) &&
+            event.target !== input
+        ) {
+
+            closeSuggestions();
+
+        }
+
+    });
+
+
+    // Keep panel aligned when resizing or scrolling
+
+    window.addEventListener("resize", positionSuggestions);
+
+    window.addEventListener(
+        "scroll",
+        positionSuggestions,
+        true
+    );
+
+});
