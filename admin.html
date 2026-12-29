@@ -100,6 +100,25 @@
         <h2>SMARTMOB ADMIN</h2>
 
         <nav>
+            <!-- ADMIN HEADER NAVIGATION -->
+
+<div class="sm-admin-navigation sm-admin-header-links"
+     role="group"
+     aria-label="Dashboard sections">
+
+    <a href="#sales-overview" class="active">
+        Overview
+    </a>
+
+    <a href="#add-product-section">
+        Add Product
+    </a>
+
+    <a href="#manage-products">
+        Manage Products
+    </a>
+
+</div>
 
             <!-- Admin Profile Dropdown -->
             <div class="profile-dropdown">
@@ -150,87 +169,7 @@
 
     <!-- ADMIN SIDEBAR -->
 
-    <aside class="sm-admin-sidebar">
 
-        <div class="sm-sidebar-title">
-            Store Management
-        </div>
-
-        <nav class="sm-admin-navigation">
-
-    <a href="#sales-overview" class="active"
-       aria-current="location">
-
-        <svg viewBox="0 0 24 24">
-            <rect x="3" y="3" width="7" height="7" rx="1"/>
-            <rect x="14" y="3" width="7" height="7" rx="1"/>
-            <rect x="3" y="14" width="7" height="7" rx="1"/>
-            <rect x="14" y="14" width="7" height="7" rx="1"/>
-        </svg>
-
-        <span>Overview</span>
-
-    </a>
-
-    <a href="#add-product-section">
-
-        <svg viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="9"/>
-            <path d="M12 8v8M8 12h8"/>
-        </svg>
-
-        <span>Add Product</span>
-
-    </a>
-
-    <a href="#manage-products">
-
-        <svg viewBox="0 0 24 24">
-            <path d="M12 3l9 5v8l-9 5-9-5V8z"/>
-            <path d="M3 8l9 5 9-5M12 13v8"/>
-        </svg>
-
-        <span>Manage Products</span>
-
-    </a>
-
-    <a href="admin-orders.html">
-
-        <svg viewBox="0 0 24 24">
-            <rect x="4" y="7" width="16" height="14" rx="2"/>
-            <path d="M9 9V5a3 3 0 0 1 6 0v4"/>
-        </svg>
-
-        <span>Manage Orders</span>
-
-    </a>
-
-    <a href="coupon-management.html">
-
-        <svg viewBox="0 0 24 24">
-            <rect x="3" y="5" width="18" height="14" rx="3"/>
-            <path d="M9 15l6-6"/>
-            <circle cx="9" cy="9" r="1"/>
-            <circle cx="15" cy="15" r="1"/>
-        </svg>
-
-        <span>Coupon Management</span>
-
-    </a>
-
-</nav>
-
-        <div class="sm-sidebar-bottom">
-
-            <a href="index.html">
-
-                View Website ↗
-
-            </a>
-
-        </div>
-
-    </aside>
 
     <!-- ADMIN MAIN CONTENT -->
 
@@ -239,6 +178,9 @@
         <h1>Admin Dashboard</h1>
 
         <p>Manage your products and sales here.</p>
+        <!-- PREMIUM ADMIN NAVIGATION -->
+
+
 
 
         <!-- ==================================
@@ -624,7 +566,14 @@
 
         <div class="admin-products" id="manage-products">
 
-            <h2>Manage Products</h2>
+            <div class="sm-manage-products-heading">
+
+    <h2>Manage Products</h2>
+
+    <span id="admin-product-count"
+          aria-live="polite"></span>
+
+</div>
             <div class="sm-admin-product-tools">
 
     <div class="sm-admin-product-search">
@@ -642,10 +591,7 @@
 
     </div>
 
-    <span id="admin-product-count"
-          aria-live="polite">
-        0 products
-    </span>
+    
 
 </div>
 

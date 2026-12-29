@@ -940,7 +940,7 @@ function drawSalesRevenueChart() {
     const chartData = entries.slice(-14);
 
     const width = canvas.clientWidth;
-    const height = 320;
+    const height = window.innerWidth <= 600 ? 210 : 230;
     const ratio = window.devicePixelRatio || 1;
 
     canvas.width = width * ratio;
@@ -949,13 +949,19 @@ function drawSalesRevenueChart() {
     canvas.style.height = height + "px";
 
     const ctx = canvas.getContext("2d");
+    const isDark =
+    document.documentElement.getAttribute("data-theme") === "dark";
+
+const chartTextColor = isDark ? "#cbd5e1" : "#475569";
+
+const chartGridColor = isDark ? "#374151" : "#e2e8f0";
 
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
 
     if (chartData.length === 0) {
 
-        ctx.fillStyle = "#64748b";
+        ctx.fillStyle = chartTextColor;
         ctx.font = "16px Arial";
         ctx.textAlign = "center";
 
@@ -968,10 +974,10 @@ function drawSalesRevenueChart() {
         return;
     }
 
-    const left = 65;
-    const right = 20;
-    const top = 25;
-    const bottom = 65;
+    const left = 78;
+const right = 15;
+const top = 18;
+const bottom = 35;
 
     const chartWidth = width - left - right;
     const chartHeight = height - top - bottom;
@@ -984,8 +990,8 @@ function drawSalesRevenueChart() {
     // Draw horizontal grid lines and revenue labels
     ctx.font = "11px Arial";
     ctx.textAlign = "right";
-    ctx.fillStyle = "#64748b";
-    ctx.strokeStyle = "#e2e8f0";
+    ctx.fillStyle = chartTextColor;
+    ctx.strokeStyle = chartGridColor;
     ctx.lineWidth = 1;
 
     for (let i = 0; i <= 4; i++) {
@@ -1035,14 +1041,15 @@ function drawSalesRevenueChart() {
         // Date labels
         const parts = item[0].split("-");
 
-        ctx.fillStyle = "#64748b";
+        ctx.fillStyle = chartTextColor;
         ctx.font = "10px Arial";
         ctx.textAlign = "center";
 
         ctx.fillText(
             parts[2] + "/" + parts[1],
             x + barWidth / 2,
-            height - 35
+           height - 12
+           
         );
 
     });
@@ -1078,8 +1085,8 @@ document.addEventListener("click", function(event) {
     if (targetId === "best-selling-content") {
 
         button.textContent = shouldOpen
-            ? "Hide Best-Selling Mobiles ▲"
-            : "View Best-Selling Mobiles ▼";
+    ? "Hide Best-Selling Products ▲"
+    : "View Best-Selling Products ▼";
 
         if (shouldOpen) {
             displayBestSellingMobiles();
@@ -1933,12 +1940,12 @@ if (resetDateButton) {
 
         if (!sections.length) return;
 
-        const header = document.querySelector("header");
+       const header = document.querySelector("header");
 
-        const offset = Math.max(
-            100,
-            header?.getBoundingClientRect().bottom || 0
-        ) + 40;
+const offset = Math.max(
+    0,
+    header?.getBoundingClientRect().bottom || 0
+) + 40;
 
         let currentLink = sections[0].link;
 
@@ -2109,3 +2116,37 @@ document.getElementById("product-form")
         scheduleAdminImagePreview();
 
     });
+// SMARTMOB ADMIN HEADER HEIGHT
+
+(function () {
+
+    const header = document.querySelector("header");
+
+    if (!header) return;
+
+    function updateHeaderHeight() {
+
+        document.body.style.setProperty(
+            "--sm-admin-header-height",
+            header.offsetHeight + "px"
+        );
+
+    }
+
+    updateHeaderHeight();
+
+    const observer = new ResizeObserver(
+        updateHeaderHeight
+    );
+
+    observer.observe(header);
+
+})();
+new MutationObserver(() => {
+
+    drawSalesRevenueChart();
+
+}).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"]
+});

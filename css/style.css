@@ -19308,3 +19308,556 @@ html[data-theme="dark"]
         animation: none;
     }
 }
+/* Clean Admin Sidebar Heading */
+
+.sm-admin-sidebar .sm-sidebar-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--sm-muted);
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    padding: 8px 12px 14px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--sm-border);
+}
+
+.sm-admin-sidebar .sm-admin-navigation {
+    gap: 6px;
+}
+
+.sm-admin-sidebar .sm-sidebar-bottom {
+    margin-top: 16px;
+    padding-top: 16px;
+}
+
+@media (max-width: 600px) {
+    .sm-admin-sidebar .sm-admin-navigation {
+        grid-template-columns: 1fr;
+    }
+}
+/* =========================================
+   PREMIUM ADMIN PILL NAVIGATION
+========================================= */
+
+/* Full-width dashboard layout */
+
+.sm-admin-dashboard .sm-admin-shell {
+    display: block;
+    width: 100%;
+    max-width: 1600px;
+    padding: 28px 5% 60px;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+.sm-admin-dashboard .sm-admin-shell > .admin-section {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+}
+
+/* Pill navigation container */
+
+.sm-admin-dashboard .sm-admin-pill-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+
+    width: 100%;
+    max-width: none;
+
+    padding: 6px;
+    margin: 24px 0 32px;
+    box-sizing: border-box;
+
+    background: var(--sm-surface);
+    border: 1px solid var(--sm-border);
+    border-radius: 50px;
+
+    position: sticky;
+    top: calc(var(--sm-admin-header-height, 76px) + 10px);
+    z-index: 50;
+}
+
+/* Navigation buttons */
+
+.sm-admin-dashboard .sm-admin-pill-nav a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 9px;
+    min-height: 44px;
+
+    padding: 12px 18px;
+    margin: 0;
+
+    color: var(--sm-muted);
+    background: transparent;
+
+    border: 1px solid transparent;
+    border-radius: 40px;
+
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+
+    transition: background 0.2s ease,
+                color 0.2s ease;
+}
+
+.sm-admin-dashboard .sm-admin-pill-nav svg {
+    flex-shrink: 0;
+}
+
+/* Hover */
+
+.sm-admin-dashboard .sm-admin-pill-nav a:hover {
+    background: rgba(37, 99, 235, 0.10);
+    color: var(--sm-focus);
+}
+
+/* Active section */
+
+.sm-admin-dashboard .sm-admin-pill-nav a.active,
+.sm-admin-dashboard .sm-admin-pill-nav a.sm-active,
+.sm-admin-dashboard .sm-admin-pill-nav a[aria-current="location"] {
+    background: var(--sm-primary);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.20);
+}
+
+/* Correct anchor scrolling */
+
+.sm-admin-dashboard #sales-overview,
+.sm-admin-dashboard #add-product-section,
+.sm-admin-dashboard #manage-products {
+    scroll-margin-top: calc(
+        var(--sm-admin-header-height, 76px) +
+        var(--sm-admin-pill-height, 70px) + 20px
+    );
+}
+
+/* Desktop statistics layout */
+
+@media (min-width: 1251px) {
+
+    .sm-admin-dashboard .statistics-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+}
+
+/* Mobile responsive navigation */
+
+@media (max-width: 600px) {
+
+    .sm-admin-dashboard .sm-admin-shell {
+        padding: 24px 14px 40px;
+    }
+
+    .sm-admin-dashboard .sm-admin-pill-nav {
+        gap: 4px;
+        padding: 5px;
+        border-radius: 16px;
+        position: static;
+    }
+
+    .sm-admin-dashboard .sm-admin-pill-nav a {
+        flex-direction: column;
+        gap: 6px;
+        padding: 10px 4px;
+        font-size: 11px;
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    .sm-admin-dashboard #sales-overview,
+    .sm-admin-dashboard #add-product-section,
+    .sm-admin-dashboard #manage-products {
+        scroll-margin-top: calc(
+            var(--sm-admin-header-height, 76px) + 15px
+        );
+    }
+
+}
+
+/* FIX STICKY PILL NAVIGATION BACKGROUND */
+
+@media (min-width: 601px) {
+
+    .sm-admin-dashboard .sm-admin-pill-nav {
+        isolation: isolate;
+        background: transparent;
+        border-color: transparent;
+    }
+
+    .sm-admin-dashboard .sm-admin-pill-nav::before {
+        content: "";
+        position: absolute;
+
+        inset: -11px -1px -8px;
+
+        background: var(--sm-bg);
+        z-index: -2;
+        pointer-events: none;
+    }
+
+    .sm-admin-dashboard .sm-admin-pill-nav::after {
+        content: "";
+        position: absolute;
+
+        inset: -1px;
+
+        background: var(--sm-surface);
+        border: 1px solid var(--sm-border);
+        border-radius: 50px;
+
+        z-index: -1;
+        pointer-events: none;
+    }
+
+}
+/* =========================================
+   INTEGRATED ADMIN HEADER NAVIGATION
+========================================= */
+
+.sm-admin-dashboard header.sm-shared-header > nav {
+    flex: 1;
+}
+
+/* Center navigation links in header */
+
+.sm-admin-dashboard .sm-admin-header-links {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+
+    flex: 1;
+    gap: 28px;
+    margin: 0;
+    padding: 0;
+
+    background: transparent;
+    border: none;
+}
+
+/* Header navigation links */
+
+.sm-admin-dashboard .sm-admin-header-links a {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 10px 0;
+    margin: 0;
+
+    color: var(--sm-muted);
+
+    background: transparent !important;
+    box-shadow: none !important;
+
+    border: none;
+    border-radius: 0;
+
+    font-size: 15px;
+    font-weight: 600;
+
+    text-decoration: none;
+    white-space: nowrap;
+
+    transition: color 0.2s ease;
+}
+
+/* Hover and active states */
+
+.sm-admin-dashboard .sm-admin-header-links a:hover,
+.sm-admin-dashboard .sm-admin-header-links a.active {
+    color: var(--sm-focus);
+}
+
+/* Active underline */
+
+.sm-admin-dashboard .sm-admin-header-links a::after {
+    content: "";
+    position: absolute;
+
+    bottom: 0;
+    left: 0;
+
+    width: 0;
+    height: 2px;
+
+    border-radius: 2px;
+    background: var(--sm-primary);
+
+    transition: width 0.25s ease;
+}
+
+.sm-admin-dashboard .sm-admin-header-links a.active::after {
+    width: 100%;
+}
+
+/* Account for one sticky header */
+
+.sm-admin-dashboard #sales-overview,
+.sm-admin-dashboard #add-product-section,
+.sm-admin-dashboard #manage-products {
+    scroll-margin-top: calc(
+        var(--sm-admin-header-height, 76px) + 24px
+    );
+}
+
+/* Tablet and mobile header */
+
+@media (max-width: 900px) {
+
+    .sm-admin-dashboard header.sm-shared-header {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        align-items: center;
+
+        position: sticky;
+        top: 0;
+
+        gap: 12px;
+        padding: 12px 16px;
+    }
+
+    .sm-admin-dashboard header.sm-shared-header > nav {
+        display: contents !important;
+    }
+
+    .sm-admin-dashboard .sm-admin-header-links {
+        grid-column: 1 / -1;
+        grid-row: 2;
+
+        width: 100%;
+        justify-content: space-between;
+        gap: 8px;
+
+        padding-top: 8px;
+        border-top: 1px solid var(--sm-border);
+    }
+
+    .sm-admin-dashboard .sm-admin-header-links a {
+        flex: 1;
+        font-size: 13px;
+        padding: 10px 0;
+    }
+
+}
+
+@media (max-width: 380px) {
+
+    .sm-admin-dashboard .sm-admin-header-links a {
+        font-size: 12px;
+    }
+
+    .sm-admin-dashboard .sm-admin-header-links {
+        gap: 5px;
+    }
+
+}
+/* FINAL ADMIN HEADER NAVIGATION POLISH */
+
+.sm-admin-dashboard .sm-admin-header-links {
+    gap: 32px;
+}
+
+.sm-admin-dashboard .sm-admin-header-links a {
+    font-size: 14px;
+    font-weight: 500;
+    padding: 12px 4px;
+}
+
+.sm-admin-dashboard .sm-admin-header-links a.active {
+    color: var(--sm-focus) !important;
+    font-weight: 600;
+}
+
+.sm-admin-dashboard .sm-admin-header-links a::after {
+    left: 50%;
+    bottom: 0;
+    width: 0;
+    height: 3px;
+    border-radius: 10px;
+    transform: translateX(-50%);
+}
+
+.sm-admin-dashboard .sm-admin-header-links a.active::after {
+    width: 32px;
+}
+
+@media (max-width: 900px) {
+    .sm-admin-dashboard .sm-admin-header-links {
+        gap: 8px;
+    }
+
+    .sm-admin-dashboard .sm-admin-header-links a {
+        font-size: 12px;
+    }
+}
+
+/* COMPACT RIGHT-ALIGNED ADMIN NAVIGATION */
+
+@media (min-width: 901px) {
+
+    .sm-admin-dashboard .sm-admin-header-links {
+        flex: 0 0 auto;
+        justify-content: flex-end;
+        gap: 22px;
+        margin-right: 12px;
+    }
+
+    .sm-admin-dashboard .sm-admin-header-links a {
+        font-size: 12px;
+        font-weight: 500;
+        padding: 10px 2px;
+    }
+
+    .sm-admin-dashboard .sm-admin-header-links a.active {
+        font-weight: 600;
+    }
+
+    .sm-admin-dashboard .sm-admin-header-links a.active::after {
+        width: 24px;
+        height: 2px;
+    }
+
+}
+/* COMPACT BEST-SELLING PRODUCTS GRID */
+
+.sm-admin-dashboard #best-selling-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+}
+
+.sm-admin-dashboard .best-selling-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 12px;
+    margin: 0;
+
+    border-radius: 10px;
+}
+
+.sm-admin-dashboard .best-selling-card img {
+    width: 55px;
+    height: 65px;
+    flex-shrink: 0;
+}
+
+.sm-admin-dashboard .best-selling-card > div {
+    min-width: 0;
+}
+
+.sm-admin-dashboard .best-selling-card h3 {
+    font-size: 14px;
+    margin: 0 0 6px;
+    overflow-wrap: anywhere;
+}
+
+.sm-admin-dashboard .best-selling-card p {
+    font-size: 12px;
+    color: var(--sm-price) !important;
+    font-weight: 600;
+    margin: 0;
+}
+
+/* Empty state */
+
+.sm-admin-dashboard #best-selling-list > p {
+    grid-column: 1 / -1;
+}
+
+/* Tablet */
+
+@media (max-width: 1000px) {
+    .sm-admin-dashboard #best-selling-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .sm-admin-dashboard #best-selling-list {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+}
+/* COMPACT SALES REVENUE REPORT */
+
+.sm-admin-dashboard .sales-chart-container {
+    height: auto;
+    margin-top: 12px;
+}
+
+.sm-admin-dashboard .sales-report-section {
+    padding: 20px;
+}
+
+.sm-admin-dashboard #sales-chart {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+}
+
+@media (max-width: 600px) {
+    .sm-admin-dashboard .sales-report-section {
+        padding: 14px;
+    }
+}
+/* MANAGE PRODUCTS HEADING */
+
+.sm-manage-products-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.sm-admin-dashboard .sm-manage-products-heading h2 {
+    margin: 0;
+}
+
+.sm-admin-dashboard #admin-product-count {
+    padding: 7px 12px;
+    border-radius: 20px;
+
+    background: rgba(37, 99, 235, 0.10);
+    color: var(--sm-focus);
+
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Full-width search */
+
+.sm-admin-dashboard .sm-admin-product-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 600px) {
+    .sm-admin-dashboard #admin-product-count {
+        font-size: 11px;
+        padding: 5px 9px;
+    }
+}
