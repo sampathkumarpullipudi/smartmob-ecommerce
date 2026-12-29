@@ -158,37 +158,67 @@
 
         <nav class="sm-admin-navigation">
 
-            <a href="#sales-overview">
+    <a href="#sales-overview" class="active"
+       aria-current="location">
 
-                <span>Overview</span>
+        <svg viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
 
-            </a>
+        <span>Overview</span>
 
-            <a href="#add-product-section">
+    </a>
 
-                <span>Add Product</span>
+    <a href="#add-product-section">
 
-            </a>
+        <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 8v8M8 12h8"/>
+        </svg>
 
-            <a href="#manage-products">
+        <span>Add Product</span>
 
-                <span>Manage Products</span>
+    </a>
 
-            </a>
+    <a href="#manage-products">
 
-            <a href="admin-orders.html">
+        <svg viewBox="0 0 24 24">
+            <path d="M12 3l9 5v8l-9 5-9-5V8z"/>
+            <path d="M3 8l9 5 9-5M12 13v8"/>
+        </svg>
 
-                <span>Manage Orders</span>
+        <span>Manage Products</span>
 
-            </a>
+    </a>
 
-            <a href="coupon-management.html">
+    <a href="admin-orders.html">
 
-                <span>Coupon Management</span>
+        <svg viewBox="0 0 24 24">
+            <rect x="4" y="7" width="16" height="14" rx="2"/>
+            <path d="M9 9V5a3 3 0 0 1 6 0v4"/>
+        </svg>
 
-            </a>
+        <span>Manage Orders</span>
 
-        </nav>
+    </a>
+
+    <a href="coupon-management.html">
+
+        <svg viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="14" rx="3"/>
+            <path d="M9 15l6-6"/>
+            <circle cx="9" cy="9" r="1"/>
+            <circle cx="15" cy="15" r="1"/>
+        </svg>
+
+        <span>Coupon Management</span>
+
+    </a>
+
+</nav>
 
         <div class="sm-sidebar-bottom">
 
@@ -315,32 +345,82 @@
 
             <div class="statistics-grid">
 
-                <div class="stat-card">
-                    <h3>Total Order Value</h3>
-                    <p id="total-revenue">₹0</p>
-                </div>
+    <div class="stat-card sm-stat-revenue">
 
-                <div class="stat-card">
-                    <h3>Total Orders</h3>
-                    <p id="total-orders">0</p>
-                </div>
+        <div class="sm-stat-heading">
+            <span class="sm-stat-icon">₹</span>
+            <h3>Total Order Value</h3>
+        </div>
 
-                <div class="stat-card">
-                    <h3>Pending Orders</h3>
-                    <p id="pending-orders">0</p>
-                </div>
+        <p id="total-revenue">₹0</p>
 
-                <div class="stat-card">
-                    <h3>Delivered Orders</h3>
-                    <p id="delivered-orders">0</p>
-                </div>
+    </div>
 
-                <div class="stat-card">
-                    <h3>Cancelled Orders</h3>
-                    <p id="cancelled-orders">0</p>
-                </div>
+    <div class="stat-card sm-stat-orders">
 
-            </div>
+        <div class="sm-stat-heading">
+            <span class="sm-stat-icon">
+                <svg viewBox="0 0 24 24">
+                    <rect x="4" y="7" width="16" height="14" rx="2"/>
+                    <path d="M9 9V5a3 3 0 0 1 6 0v4"/>
+                </svg>
+            </span>
+            <h3>Total Orders</h3>
+        </div>
+
+        <p id="total-orders">0</p>
+
+    </div>
+
+    <div class="stat-card sm-stat-pending">
+
+        <div class="sm-stat-heading">
+            <span class="sm-stat-icon">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 7v5l3 2"/>
+                </svg>
+            </span>
+            <h3>In Progress</h3>
+        </div>
+
+        <p id="pending-orders">0</p>
+
+    </div>
+
+    <div class="stat-card sm-stat-delivered">
+
+        <div class="sm-stat-heading">
+            <span class="sm-stat-icon">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M8 12l3 3 5-6"/>
+                </svg>
+            </span>
+            <h3>Delivered Orders</h3>
+        </div>
+
+        <p id="delivered-orders">0</p>
+
+    </div>
+
+    <div class="stat-card sm-stat-cancelled">
+
+        <div class="sm-stat-heading">
+            <span class="sm-stat-icon">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M9 9l6 6M15 9l-6 6"/>
+                </svg>
+            </span>
+            <h3>Cancelled Orders</h3>
+        </div>
+
+        <p id="cancelled-orders">0</p>
+
+    </div>
+
+</div>
 
 
             <!-- BEST SELLING PRODUCTS -->
@@ -481,6 +561,13 @@
     </p>
 
 </div>
+<div id="admin-image-previews" hidden>
+
+    <h3>Image Previews</h3>
+
+    <div id="admin-image-preview-grid"></div>
+
+</div>
 
         <div class="sm-admin-field">
             <label for="mobile-price">Selling Price (₹)</label>
@@ -538,6 +625,29 @@
         <div class="admin-products" id="manage-products">
 
             <h2>Manage Products</h2>
+            <div class="sm-admin-product-tools">
+
+    <div class="sm-admin-product-search">
+
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="M16 16l5 5"/>
+        </svg>
+
+        <input
+            type="search"
+            id="admin-product-search"
+            placeholder="Search products..."
+            aria-label="Search products">
+
+    </div>
+
+    <span id="admin-product-count"
+          aria-live="polite">
+        0 products
+    </span>
+
+</div>
 
             <div id="admin-product-list"></div>
 

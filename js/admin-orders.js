@@ -152,7 +152,17 @@ function displayAdminOrders() {
                     </div>
 
                 </div>
+<details class="sm-admin-order-details">
 
+    <summary>
+        <span class="sm-order-details-show">
+            View Order Details
+        </span>
+
+        <span class="sm-order-details-hide">
+            Hide Order Details
+        </span>
+    </summary>
 
                 <!-- Customer Information -->
 
@@ -237,7 +247,7 @@ function displayAdminOrders() {
                     }).join("") : "<p>No product details available.</p>"}
 
                 </div>
-
+</details>
 
                 <!-- Order Footer -->
 
@@ -592,3 +602,121 @@ displayAdminOrders();
     initializeDropdowns();
 
 })();
+// Create Export CSV Button
+
+const exportTools = document.createElement("div");
+
+exportTools.className = "sm-admin-export-tools";
+
+const exportButton = document.createElement("button");
+
+exportButton.type = "button";
+exportButton.id = "admin-export-orders";
+exportButton.textContent = "↓ Export CSV";
+
+exportTools.appendChild(exportButton);
+
+orderCount.insertAdjacentElement("afterend", exportTools);
+
+exportTools.prepend(orderCount);
+
+// EXPORT CUSTOMER ORDERS TO CSV
+
+document.getElementById("admin-export-orders")
+    .addEventListener("click", function () {
+
+        const orders = getOrders();
+
+        if (orders.length === 0) {
+
+            smToast("No orders available to export.", "error");
+
+            return;
+        }
+
+        function csvCell(value) {
+
+            let text = String(value ?? "");
+
+            // Prevent spreadsheet formula execution
+            if (/^[\s]*[=+@-]|^[\t\r\n]/.test(text)) {
+                text = "'" + text;
+            }
+
+            return '"' + text.replace(/"/g, '""') + '"';
+        }
+
+        const rows = [
+            [
+                "Order ID",
+                "Order Date",
+                "Customer Name",
+                "Products",
+                "Subtotal",
+                "Discount",
+                "Total Amount (INR)",
+                "Payment Method",
+                "Order Status",
+                "Delivery Date"
+            ]
+        ];
+
+        orders.forEach(order => {
+
+            const customer = order.customer || {};
+
+            const products = (
+                order.items || order.products || []
+            ).map(product =>
+                `${product.name} x ${product.quantity || 1}`
+            ).join("; ");
+
+            rows.push([
+                order.orderId,
+                order.orderDate,
+                customer.name,
+                products,
+                order.subtotal,
+                order.discount || 0,
+                order.total,
+                order.paymentMethod,
+                order.status,
+                order.deliveredAt
+                    ? new Date(order.deliveredAt)
+                        .toLocaleDateString("en-IN")
+                    : ""
+            ]);
+
+        });
+
+        const csvContent = rows
+            .map(row => row.map(csvCell).join(","))
+            .join("\r\n");
+
+        const blob = new Blob(
+            ["\uFEFF" + csvContent],
+            { type: "text/csv;charset=utf-8;" }
+        );
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+
+        link.download =
+            "SmartMob-Orders-" +
+            new Date().toISOString().slice(0, 10) +
+            ".csv";
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        smToast("Orders exported successfully!", "success");
+
+    });

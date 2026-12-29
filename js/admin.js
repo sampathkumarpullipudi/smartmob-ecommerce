@@ -173,12 +173,39 @@ function escapeHTML(value) {
 
 function displayAdminProducts() {
 
-    const products = getProducts();
+    const allProducts = getProducts();
+
+const searchValue = (
+    document.getElementById("admin-product-search")?.value || ""
+).trim().toLowerCase();
+
+const products = allProducts.filter(product =>
+
+    [
+        product.name,
+        product.brand,
+        product.category || "Mobiles"
+    ].some(value =>
+        String(value || "").toLowerCase().includes(searchValue)
+    )
+
+);
+
+const productCount =
+    document.getElementById("admin-product-count");
+
+if (productCount) {
+
+    productCount.textContent =
+        products.length + " of " +
+        allProducts.length + " products";
+
+}
 
     if (products.length === 0) {
 
         adminProductList.innerHTML =
-            "<h3>No products available!</h3>";
+            "<h3>No matching products found.</h3>";
 
         return;
 
@@ -432,6 +459,7 @@ if (!confirmed) return;
         : "";
 
         productForm.dataset.editingId = product.id;
+        refreshAdminImagePreviews();
 
         formHeading.textContent = "Edit Mobile";
 
@@ -696,9 +724,13 @@ if (filterMessage) {
             revenue += Number(order.total) || 0;
         }
 
-        if (status === "pending" || status === "order placed") {
-            pending++;
-        }
+        if (
+    status === "pending" ||
+    status === "order placed" ||
+    status === "shipped"
+) {
+    pending++;
+}
 
         if (status === "delivered") {
             delivered++;
@@ -1882,3 +1914,198 @@ if (resetDateButton) {
     createDatePicker("sales-to-date");
 
 })();
+// ADMIN SIDEBAR SCROLL SPY
+
+(function () {
+
+    const links = document.querySelectorAll(
+        '.sm-admin-navigation a[href^="#"]'
+    );
+
+    const sections = Array.from(links).map(link => ({
+        link,
+        section: document.querySelector(
+            link.getAttribute("href")
+        )
+    })).filter(item => item.section);
+
+    function updateActiveNavigation() {
+
+        if (!sections.length) return;
+
+        const header = document.querySelector("header");
+
+        const offset = Math.max(
+            100,
+            header?.getBoundingClientRect().bottom || 0
+        ) + 40;
+
+        let currentLink = sections[0].link;
+
+        sections.forEach(item => {
+
+            const position =
+                item.section.getBoundingClientRect().top;
+
+            if (position <= offset) {
+
+                currentLink = item.link;
+
+            }
+
+        });
+
+        links.forEach(link => {
+
+            const active = link === currentLink;
+
+            link.classList.toggle("active", active);
+
+            if (active) {
+                link.setAttribute("aria-current", "location");
+            } else {
+                link.removeAttribute("aria-current");
+            }
+
+        });
+
+    }
+
+    window.addEventListener(
+        "scroll",
+        updateActiveNavigation,
+        { passive: true }
+    );
+
+    window.addEventListener("resize", updateActiveNavigation);
+
+    window.addEventListener(
+        "hashchange",
+        updateActiveNavigation
+    );
+
+    updateActiveNavigation();
+
+})();
+// ADMIN PRODUCT SEARCH
+
+document.getElementById("admin-product-search")
+    ?.addEventListener("input", displayAdminProducts);
+
+    // SMARTMOB LIVE PRODUCT IMAGE PREVIEWS
+
+function refreshAdminImagePreviews() {
+
+    const mainInput =
+        document.getElementById("mobile-image");
+
+    const extraInput =
+        document.getElementById("mobile-extra-images");
+
+    const previewSection =
+        document.getElementById("admin-image-previews");
+
+    const previewGrid =
+        document.getElementById("admin-image-preview-grid");
+
+    if (!previewSection || !previewGrid) return;
+
+    const mainURL = mainInput.value.trim();
+
+    const extraURLs = extraInput.value
+        .split(/\r?\n/)
+        .map(url => url.trim())
+        .filter(url => url && url !== mainURL);
+
+    const previews = [];
+
+    if (mainURL) {
+
+        previews.push({
+            url: mainURL,
+            label: "Main Image"
+        });
+
+    }
+
+    [...new Set(extraURLs)].forEach((url, index) => {
+
+        previews.push({
+            url,
+            label: "Gallery Image " + (index + 1)
+        });
+
+    });
+
+    previewGrid.innerHTML = "";
+    previewSection.hidden = previews.length === 0;
+
+    previews.forEach(item => {
+
+        const card = document.createElement("div");
+        card.className = "sm-admin-preview-card";
+
+        const image = document.createElement("img");
+        image.alt = item.label;
+        image.hidden = true;
+
+        const label = document.createElement("strong");
+        label.textContent = item.label;
+
+        const status = document.createElement("small");
+        status.textContent = "Loading image...";
+
+        image.addEventListener("load", function () {
+
+            image.hidden = false;
+            status.textContent = "Image loaded";
+            status.className = "sm-preview-success";
+
+        });
+
+        image.addEventListener("error", function () {
+
+            image.hidden = true;
+            status.textContent = "Image unavailable";
+            status.className = "sm-preview-error";
+
+        });
+
+        card.append(image, label, status);
+        previewGrid.appendChild(card);
+
+        image.src = item.url;
+
+    });
+
+}
+
+// Update previews while entering URLs
+
+let adminPreviewTimer;
+
+function scheduleAdminImagePreview() {
+
+    clearTimeout(adminPreviewTimer);
+
+    adminPreviewTimer = setTimeout(
+        refreshAdminImagePreviews,
+        350
+    );
+
+}
+
+document.getElementById("mobile-image")
+    .addEventListener("input", scheduleAdminImagePreview);
+
+document.getElementById("mobile-extra-images")
+    .addEventListener("input", scheduleAdminImagePreview);
+
+// Clear previews after saving or cancelling
+
+document.getElementById("product-form")
+    .addEventListener("reset", function () {
+
+        scheduleAdminImagePreview();
+
+    });

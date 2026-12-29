@@ -511,7 +511,7 @@ window.addEventListener("storage", function (event) {
    STEP 28 - SMARTMOB ORDER INVOICE
 ========================================= */
 
-function generateOrderInvoice(orderId) {
+function generateOrderInvoice(orderId, invoiceMode = false) {
 
     let orders;
     let user;
@@ -603,11 +603,26 @@ if (order.status !== "Delivered") {
     const total = order.total ?? (subtotal - discount);
 
 
-    // Open the invoice window
+   // Open invoice using a real website URL
 
-    const invoiceWindow = window.open("", "_blank");
+if (!invoiceMode) {
 
-    if (!invoiceWindow) {
+    const invoiceURL = new URL(
+        "my-orders.html",
+        window.location.href
+    );
+
+    invoiceURL.searchParams.set(
+        "invoice",
+        order.orderId
+    );
+
+    const newTab = window.open(
+        invoiceURL.href,
+        "_blank"
+    );
+
+    if (!newTab) {
 
         smToast(
             "Please allow popups to open your invoice.",
@@ -615,10 +630,16 @@ if (order.status !== "Delivered") {
         );
 
         return;
-
     }
 
-    invoiceWindow.opener = null;
+    newTab.opener = null;
+
+    return;
+}
+
+const invoiceWindow = window;
+
+invoiceWindow.document.open();
 
 
     invoiceWindow.document.write(`
@@ -628,8 +649,14 @@ if (order.status !== "Delivered") {
         <html lang="en">
 
         <head>
+        <link rel="icon"
+      type="image/svg+xml"
+      href="${new URL('./favicon.svg', window.location.href).href}">
 
             <meta charset="UTF-8">
+            <link rel="icon"
+      type="image/svg+xml"
+      href="${new URL('./favicon.svg', window.location.href).href}">
 
             <meta name="viewport"
                   content="width=device-width, initial-scale=1.0">
@@ -672,9 +699,21 @@ if (order.status !== "Delivered") {
                 }
 
                 .logo {
-                    font-size: 30px;
-                    font-weight: 800;
-                }
+    display: flex;
+    align-items: center;
+    gap: 0;
+    font-size: 30px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.invoice-logo-icon {
+    width: 40px;
+    height: 40px;
+    margin-right: 10px;
+    flex-shrink: 0;
+    object-fit: contain;
+}
 
                 .logo span {
                     color: #2563eb;
@@ -838,8 +877,15 @@ if (order.status !== "Delivered") {
                 <div class="invoice-header">
 
                     <div class="logo">
-                        Smart<span>Mob</span>
-                    </div>
+
+    <img
+        src="${new URL('./favicon.svg', window.location.href).href}"
+        alt=""
+        class="invoice-logo-icon">
+
+    Smart<span>Mob</span>
+
+</div>
 
                     <div class="invoice-title">
                         ORDER INVOICE
@@ -1047,3 +1093,19 @@ document.getElementById("customer-orders")
         generateOrderInvoice(button.dataset.id);
 
     });
+
+    // Open invoice from URL
+
+window.addEventListener("load", function () {
+
+    const invoiceId = new URLSearchParams(
+        window.location.search
+    ).get("invoice");
+
+    if (invoiceId) {
+
+        generateOrderInvoice(invoiceId, true);
+
+    }
+
+});

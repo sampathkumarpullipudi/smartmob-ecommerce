@@ -160,7 +160,29 @@ syncCouponType();
 
         }
 
+// Copy Coupon Code button
 
+const copyButton = document.createElement("button");
+
+copyButton.type = "button";
+copyButton.textContent = "Copy Code";
+copyButton.className = "sm-coupon-copy";
+
+copyButton.addEventListener("click", async function () {
+
+    try {
+
+        await navigator.clipboard.writeText(coupon.code);
+
+        smToast("Coupon code copied!", "success");
+
+    } catch {
+
+        smToast("Unable to copy coupon code.", "error");
+
+    }
+
+});
         // Edit button
 
         const editButton = document.createElement("button");
@@ -239,10 +261,11 @@ if (!confirmed) return;
 
 
         card.querySelector(".sm-coupon-card-actions").append(
-            editButton,
-            toggleButton,
-            deleteButton
-        );
+    copyButton,
+    editButton,
+    toggleButton,
+    deleteButton
+);
 
         couponList.appendChild(card);
 

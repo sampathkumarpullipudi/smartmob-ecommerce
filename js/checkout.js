@@ -89,6 +89,10 @@ if (applyCouponBtn) {
             appliedCoupon = code;
             couponMessage.textContent = `${code} applied successfully!`;
             couponMessage.className = "coupon-success";
+            showCouponSuccessPopup(
+    calculateCouponDiscount(subtotal),
+    code
+);
         }
 
         displayCheckout();
@@ -442,3 +446,224 @@ function fillDeliveryAddress(address) {
 // Initial display
 displayCheckout();
 
+// DISPLAY AVAILABLE COUPONS
+
+function displayAvailableCoupons() {
+
+    const section = couponInput?.closest(".coupon-section");
+
+    if (!section || !applyCouponBtn || !getCart().length) return;
+
+    if (document.getElementById("available-coupons")) return;
+
+    const today = new Date();
+
+    const todayString =
+        today.getFullYear() + "-" +
+        String(today.getMonth() + 1).padStart(2, "0") + "-" +
+        String(today.getDate()).padStart(2, "0");
+
+    const subtotal = getCart().reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0
+    );
+
+    const coupons = Object.entries(availableCoupons)
+        .filter(([code, coupon]) =>
+            coupon.enabled &&
+            (!coupon.expiryDate ||
+                coupon.expiryDate >= todayString)
+        );
+
+    const details = document.createElement("details");
+
+    details.id = "available-coupons";
+    details.className = "sm-available-coupons";
+
+    const summary = document.createElement("summary");
+
+    summary.textContent =
+        `View Available Coupons (${coupons.length})`;
+
+    details.appendChild(summary);
+
+    const money = value =>
+        "₹" + Number(value).toLocaleString("en-IN");
+
+    if (coupons.length === 0) {
+
+        const message = document.createElement("p");
+
+        message.textContent = "No active coupons available.";
+
+        details.appendChild(message);
+    }
+
+    coupons.forEach(([code, coupon]) => {
+
+        const card = document.createElement("div");
+
+        card.className = "sm-available-coupon-card";
+
+        card.innerHTML = `
+            <div class="sm-available-coupon-top">
+
+                <strong class="sm-offer-code"></strong>
+
+                <strong class="sm-offer-discount"></strong>
+
+            </div>
+
+            <div class="sm-available-coupon-bottom">
+
+                <div class="sm-offer-info">
+
+                    <p class="sm-offer-minimum"></p>
+
+                    <p class="sm-offer-maximum"></p>
+
+                    <p class="sm-offer-expiry"></p>
+
+                </div>
+
+                <button type="button"
+                        class="sm-use-coupon">
+                    Apply
+                </button>
+
+            </div>
+        `;
+
+        card.querySelector(".sm-offer-code")
+            .textContent = code;
+
+        card.querySelector(".sm-offer-discount")
+            .textContent =
+                coupon.type === "percentage"
+                    ? coupon.discount + "% OFF"
+                    : money(coupon.discount) + " OFF";
+
+        card.querySelector(".sm-offer-minimum")
+            .textContent =
+                "Minimum purchase: " +
+                money(coupon.minimumPurchase);
+
+        card.querySelector(".sm-offer-maximum")
+            .textContent =
+                "Maximum discount: " +
+                money(coupon.maximumDiscount);
+
+        if (coupon.expiryDate) {
+            card.querySelector(".sm-offer-expiry")
+                .textContent = "Valid until: " +
+                    coupon.expiryDate.split("-").reverse().join("-");
+        }
+
+        const button = card.querySelector(".sm-use-coupon");
+
+        if (subtotal < coupon.minimumPurchase) {
+
+            button.disabled = true;
+            button.textContent = "Not eligible";
+
+        }
+
+        button.addEventListener("click", function () {
+
+            couponInput.value = code;
+
+            applyCouponBtn.click();
+
+            if (appliedCoupon === code) {
+                details.open = false;
+            }
+
+        });
+
+        details.appendChild(card);
+
+    });
+
+    section.appendChild(details);
+
+}
+
+displayAvailableCoupons();
+
+// COUPON SUCCESS POPUP
+
+function showCouponSuccessPopup(discount, code) {
+
+    if (discount <= 0) return;
+
+    const existing = document.getElementById(
+        "sm-coupon-success-popup"
+    );
+
+    if (existing) {
+        existing.remove();
+    }
+
+    const popup = document.createElement("dialog");
+
+    popup.id = "sm-coupon-success-popup";
+
+    popup.className = "sm-coupon-success-popup";
+
+    popup.setAttribute(
+        "aria-labelledby",
+        "sm-coupon-popup-title"
+    );
+
+    popup.innerHTML = `
+
+        <div class="sm-coupon-celebration">
+            🎉
+        </div>
+
+        <div class="sm-coupon-success-code"></div>
+
+        <h2 id="sm-coupon-popup-title">
+            Congratulations!
+        </h2>
+
+        <p>You saved</p>
+
+        <div class="sm-coupon-saved-amount"></div>
+
+        <p class="sm-coupon-success-description">
+            Your discount has been applied successfully.
+        </p>
+
+        <button type="button"
+                class="sm-coupon-popup-close">
+            Awesome!
+        </button>
+
+    `;
+
+    popup.querySelector(".sm-coupon-success-code")
+        .textContent = code + " APPLIED";
+
+    popup.querySelector(".sm-coupon-saved-amount")
+        .textContent =
+            "₹" + discount.toLocaleString("en-IN");
+
+    popup.querySelector(".sm-coupon-popup-close")
+        .addEventListener("click", function () {
+
+            popup.close();
+
+        });
+
+    popup.addEventListener("close", function () {
+
+        popup.remove();
+
+    });
+
+    document.body.appendChild(popup);
+
+    popup.showModal();
+
+}
