@@ -534,3 +534,58 @@ document.addEventListener("click", function (event) {
     }
 
 }, true);
+// SMARTMOB PRODUCT IMAGE FALLBACK
+
+(function () {
+
+    const fallbackImage =
+        new URL("favicon.svg", document.baseURI).href;
+
+    const productImages = [
+        ".product-card img",
+        ".details-image img",
+        ".cart-item img",
+        ".mini-cart-item img",
+        ".sm-wishlist-image img",
+        ".checkout-item img",
+        ".customer-order-product-image",
+        ".admin-order-product-image"
+    ].join(", ");
+
+    function handleBrokenImage(img) {
+
+        if (!(img instanceof HTMLImageElement)) return;
+
+        if (!img.matches(productImages)) return;
+
+        if (img.src === fallbackImage) return;
+
+        img.src = fallbackImage;
+        img.title = "Product image unavailable";
+
+    }
+
+    document.addEventListener("error", function (event) {
+        handleBrokenImage(event.target);
+    }, true);
+
+    function checkImages() {
+
+        document.querySelectorAll(productImages)
+            .forEach(img => {
+
+                if (img.complete && img.naturalWidth === 0) {
+                    handleBrokenImage(img);
+                }
+
+            });
+
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", checkImages);
+    } else {
+        checkImages();
+    }
+
+})();

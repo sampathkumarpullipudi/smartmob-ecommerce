@@ -18475,3 +18475,103 @@ html[data-theme="dark"]
     }
 
 }
+/* SMARTMOB EMPTY CHECKOUT */
+
+#sm-empty-checkout[hidden],
+.checkout-container[hidden] {
+    display: none !important;
+}
+
+#sm-empty-checkout {
+    padding: 60px 20px;
+    text-align: center;
+    background: var(--sm-surface);
+    border: 1px solid var(--sm-border);
+    border-radius: 20px;
+}
+
+.sm-empty-checkout-icon {
+    width: 85px;
+    height: 85px;
+    margin: 0 auto 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(37, 99, 235, 0.12);
+    color: var(--sm-primary);
+    border-radius: 50%;
+}
+
+#sm-empty-checkout h2 {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--sm-text);
+    margin-bottom: 12px;
+}
+
+#sm-empty-checkout p {
+    color: var(--sm-muted);
+    font-size: 15px;
+    margin-bottom: 26px;
+    line-height: 1.6;
+}
+
+#sm-empty-checkout a {
+    display: inline-block;
+    padding: 14px 24px;
+    background: var(--sm-primary);
+    color: white;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background 0.2s ease;
+}
+
+#sm-empty-checkout a:hover {
+    background: var(--sm-primary-hover);
+}
+
+@media (max-width: 600px) {
+    #sm-empty-checkout {
+        padding: 40px 18px;
+    }
+
+    #sm-empty-checkout h2 {
+        font-size: 23px;
+    }
+}
+
+/* CHECKOUT FOOTER FIX */
+
+body.sm-checkout-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+}
+
+.sm-checkout-page .checkout-section {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+}
+
+.sm-checkout-page footer {
+    margin-top: auto;
+}
+
+/* DARK MODE EMPTY CART ICON */
+
+html[data-theme="dark"] .sm-empty-checkout-icon {
+    color: #60a5fa;
+    background: rgba(96, 165, 250, 0.12);
+}
+/* PRODUCT IMAGE FALLBACK */
+
+img[src$="/favicon.svg"] {
+    object-fit: contain !important;
+    background: #f1f5f9;
+    padding: clamp(4px, 1vw, 16px);
+    box-sizing: border-box;
+}

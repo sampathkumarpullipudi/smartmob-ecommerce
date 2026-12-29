@@ -130,6 +130,17 @@ function displayCheckout() {
         document.getElementById("checkout-total");
 
     const cart = getCart();
+    const emptyCheckout =
+    document.getElementById("sm-empty-checkout");
+
+const checkoutContainer =
+    document.querySelector(".checkout-container");
+
+emptyCheckout.hidden = cart.length !== 0;
+checkoutContainer.hidden = cart.length === 0;
+
+document.querySelector(".place-order-btn").disabled =
+    cart.length === 0;
 
     if (cart.length === 0) {
 
